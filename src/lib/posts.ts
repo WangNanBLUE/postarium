@@ -12,7 +12,8 @@ export interface PostSummary {
 const compareSlug = (a: PostSummary, b: PostSummary) =>
   a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 
-const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase().trim();
+const normalize = (value: string) =>
+  value.normalize('NFKC').toLocaleLowerCase('zh-CN').trim();
 
 export const sortFeatured = (posts: readonly PostSummary[]) =>
   posts
@@ -59,6 +60,10 @@ export function rankPosts(posts: readonly PostSummary[], query: string, type?: P
 }
 
 export function deriveReadingMinutes(body: string, wordsPerMinute = 240) {
+  if (!Number.isFinite(wordsPerMinute) || wordsPerMinute <= 0) {
+    throw new RangeError('wordsPerMinute must be a positive finite number');
+  }
+
   const hanCharacters = body.match(/\p{Script=Han}/gu)?.length ?? 0;
   const nonHanWords =
     body

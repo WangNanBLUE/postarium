@@ -125,7 +125,9 @@ export function rankPosts(posts: PostSummary[], query: string, type?: PostType) 
 
 - [ ] **Step 4: Add the Astro schema and complete Markdown entries**
 
-Use `glob({ pattern: '**/*.md', base: './src/content/posts' })`; validate `title`, `description`, `date`, `type`, `image`, `imageAlt`, and optional positive integer `featuredOrder`. Create complete Chinese bodies for `order-and-chance.md`, `human-judgment.md`, `walking-scale.md`, and `before-the-light.md`. Download the four approved Unsplash images into `public/images/` and record source page URLs and photographers in `public/image-credits.md`.
+Use `glob({ pattern: '**/*.md', base: './src/content/posts' })`; validate `title`, `description`, `date`, `type`, `image`, `imageAlt`, and optional positive integer `featuredOrder`. Create complete Chinese bodies for `order-and-chance.md`, `human-judgment.md`, `walking-scale.md`, and `before-the-light.md`.
+
+> **Accepted image-source correction (2026-07-10):** Use four relevant, reuse-permitted local images rather than restricting sources to Unsplash. Store fixed-size WebP derivatives in `public/images/` and record each source page URL, photographer, exact license metadata, and derivative disclosure in `public/image-credits.md`.
 
 - [ ] **Step 5: Run GREEN and commit**
 

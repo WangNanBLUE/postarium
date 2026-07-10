@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   deriveReadingMinutes,
@@ -49,6 +49,26 @@ describe('rankPosts', () => {
     const posts = [post({ slug: 'normalized', title: 'ＦＩＥＬＤ Notes' })];
 
     expect(rankPosts(posts, 'field').map(({ slug }) => slug)).toEqual(['normalized']);
+  });
+
+  it('keeps dotted and dotless I behavior independent of the host locale', () => {
+    const toLocaleLowerCase = String.prototype.toLocaleLowerCase;
+    const localeSpy = vi
+      .spyOn(String.prototype, 'toLocaleLowerCase')
+      .mockImplementation(function (this: string, locales?: Intl.LocalesArgument) {
+        return toLocaleLowerCase.call(this, locales ?? 'tr-TR');
+      });
+    const posts = [
+      post({ slug: 'latin-i', title: 'Istanbul' }),
+      post({ slug: 'dotted-i', title: 'İzmir' }),
+    ];
+
+    try {
+      expect(rankPosts(posts, 'istanbul').map(({ slug }) => slug)).toEqual(['latin-i']);
+      expect(rankPosts(posts, 'i\u0307zmir').map(({ slug }) => slug)).toEqual(['dotted-i']);
+    } finally {
+      localeSpy.mockRestore();
+    }
   });
 
   it('ranks exact title, prefix, title substring, then description matches', () => {
@@ -103,4 +123,11 @@ describe('deriveReadingMinutes', () => {
     expect(deriveReadingMinutes('word '.repeat(401), 200)).toBe(3);
     expect(deriveReadingMinutes('')).toBe(1);
   });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects an invalid words-per-minute rate of %s',
+    (wordsPerMinute) => {
+      expect(() => deriveReadingMinutes('word', wordsPerMinute)).toThrow(RangeError);
+    },
+  );
 });
