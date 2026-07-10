@@ -6,10 +6,7 @@ import { sortArchive } from '../../lib/posts';
 
 const entries = await getCollection('posts');
 const posts = entries.map((entry) => ({ slug: entry.id, ...entry.data }));
-const postBySlug = new Map(posts.map((post) => [post.slug, post]));
-const archivePosts = sortArchive(posts)
-  .map((post) => postBySlug.get(post.slug))
-  .filter((post): post is (typeof posts)[number] => post !== undefined);
+const archivePosts = sortArchive(posts);
 ---
 
 <BaseLayout

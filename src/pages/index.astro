@@ -6,17 +6,13 @@ import { sortArchive, sortFeatured } from '../lib/posts';
 
 const entries = await getCollection('posts');
 const posts = entries.map((entry) => ({ slug: entry.id, ...entry.data }));
-const postBySlug = new Map(posts.map((post) => [post.slug, post]));
-const featuredSlug = sortFeatured(posts)[0]?.slug;
-const featured = featuredSlug ? postBySlug.get(featuredSlug) : undefined;
+const featured = sortFeatured(posts)[0];
 
 if (!featured) {
   throw new Error('At least one featured post is required');
 }
 
-const recentPosts = sortArchive(posts)
-  .map((post) => postBySlug.get(post.slug))
-  .filter((post): post is (typeof posts)[number] => post !== undefined);
+const recentPosts = sortArchive(posts);
 const typeLabels = {
   essay: '文章',
   project: '项目',
@@ -145,6 +141,7 @@ const featuredDate = new Intl.DateTimeFormat('zh-CN', {
 
   .home-hero__link {
     display: inline-flex;
+    min-height: 2.75rem;
     gap: var(--space-2);
     align-items: center;
     margin-top: var(--space-5);

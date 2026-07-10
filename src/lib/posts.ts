@@ -15,18 +15,22 @@ const compareSlug = (a: PostSummary, b: PostSummary) =>
 const normalize = (value: string) =>
   value.normalize('NFKC').toLocaleLowerCase('zh-CN').trim();
 
-export const sortFeatured = (posts: readonly PostSummary[]) =>
+export const sortFeatured = <T extends PostSummary>(posts: readonly T[]) =>
   posts
     .filter(
-      (post): post is PostSummary & { featuredOrder: number } =>
+      (post): post is T & { featuredOrder: number } =>
         Number.isInteger(post.featuredOrder) && post.featuredOrder! > 0,
     )
     .toSorted((a, b) => a.featuredOrder - b.featuredOrder || compareSlug(a, b));
 
-export const sortArchive = (posts: readonly PostSummary[]) =>
+export const sortArchive = <T extends PostSummary>(posts: readonly T[]) =>
   posts.toSorted((a, b) => b.date.localeCompare(a.date) || compareSlug(a, b));
 
-export function rankPosts(posts: readonly PostSummary[], query: string, type?: PostType) {
+export function rankPosts<T extends PostSummary>(
+  posts: readonly T[],
+  query: string,
+  type?: PostType,
+) {
   const candidates = type ? posts.filter((post) => post.type === type) : posts;
   const normalizedQuery = normalize(query);
 

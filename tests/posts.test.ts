@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import {
   deriveReadingMinutes,
@@ -41,6 +41,21 @@ describe('sortArchive', () => {
     ];
 
     expect(sortArchive(posts).map(({ slug }) => slug)).toEqual(['alpha', 'zeta', 'older']);
+  });
+
+  it('preserves fields supplied by richer post subtypes', () => {
+    const visualPosts = [
+      {
+        ...post({ slug: 'visual' }),
+        image: '/images/visual.webp',
+        imageAlt: 'Visual post',
+      },
+    ];
+    const sorted = sortArchive(visualPosts);
+
+    expectTypeOf(sorted).toEqualTypeOf<typeof visualPosts>();
+    expect(sorted[0].image).toBe('/images/visual.webp');
+    expect(sorted[0].imageAlt).toBe('Visual post');
   });
 });
 
