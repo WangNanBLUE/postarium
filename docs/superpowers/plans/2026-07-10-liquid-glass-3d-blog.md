@@ -6,7 +6,7 @@
 
 **Architecture:** Astro statically renders all content and the no-JavaScript fallback. Pure TypeScript modules own sorting, search, and interaction state; a progressively enhanced Three.js/CSS3D renderer owns only spatial presentation. Vitest covers deterministic logic and Playwright covers routes, accessibility contracts, rendering, and responsive behavior.
 
-**Tech Stack:** Astro 7.0.7, TypeScript 7.0.2, Three.js 0.185.1, Vitest 4.1.10, Playwright 1.61.1, `@astrojs/check` 0.9.9.
+**Tech Stack:** Astro 7.0.7, TypeScript 6.0.3, Three.js 0.185.1, Vitest 4.1.10, Playwright 1.61.1, `@astrojs/check` 0.9.9.
 
 ---
 
@@ -42,7 +42,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": { "astro": "7.0.7", "three": "0.185.1" },
-  "devDependencies": { "@astrojs/check": "0.9.9", "@playwright/test": "1.61.1", "@types/three": "0.185.1", "typescript": "7.0.2", "vitest": "4.1.10" }
+  "devDependencies": { "@astrojs/check": "0.9.9", "@playwright/test": "1.61.1", "@types/three": "0.185.1", "typescript": "6.0.3", "vitest": "4.1.10" }
 }
 ```
 
