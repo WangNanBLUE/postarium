@@ -72,7 +72,8 @@ test('spatial article corridor focuses and navigates its four planes', async ({ 
   await expect(scene).toHaveAttribute('data-active-index', '2');
   expect(page.url()).toBe(urlBeforeFocus);
 
-  await page.evaluate(() => document.body.focus());
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
   await page.keyboard.press('ArrowLeft');
   await expect(scene).toHaveAttribute('data-active-index', '1');
   await page.keyboard.press('ArrowRight');
@@ -89,6 +90,27 @@ test('the active reading link navigates to its article', async ({ page }) => {
 
   await page.getByRole('link', { name: '阅读《让工具保留人的判断》' }).click();
   await expect(page).toHaveURL('/posts/human-judgment');
+});
+
+test('arrow keys do not move depth while a link or control owns focus', async ({ page }) => {
+  await page.goto('/');
+  const scene = page.locator('[data-depth-scene]');
+  await expect(scene).toHaveAttribute('data-scene-state', 'ready');
+
+  for (const owner of [
+    page.getByRole('link', { name: 'Home', exact: true }),
+    page.getByRole('link', { name: '阅读《在秩序与偶然之间》' }),
+    page.getByRole('button', { name: 'Next', exact: true }),
+  ]) {
+    await owner.focus();
+    await expect(owner).toBeFocused();
+    const activeIndex = await scene.getAttribute('data-active-index');
+    const cameraPosition = await scene.getAttribute('data-camera-position');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100);
+    await expect(scene).toHaveAttribute('data-active-index', activeIndex!);
+    await expect(scene).toHaveAttribute('data-camera-position', cameraPosition!);
+  }
 });
 
 test('mobile keeps two meaningful depth planes without overflow', async ({ page }) => {
