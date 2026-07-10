@@ -36,8 +36,10 @@ const formatDate = (date: string) =>
   class="depth-scene"
   data-depth-scene
   data-scene-state="fallback"
+  data-render-state="settled"
   data-active-index="0"
   data-camera-position="1180.00"
+  data-camera-offset="0.00,0.00"
   aria-label="精选文章"
 >
   <div class="depth-scene__stage" data-scene-stage aria-live="off">
@@ -49,6 +51,7 @@ const formatDate = (date: string) =>
             <article
               class="depth-plane"
               data-plane-index={index}
+              data-depth-visible={index < 2 ? 'true' : 'false'}
               data-active={index === 0 ? 'true' : 'false'}
               aria-labelledby={`depth-title-${index}`}
             >

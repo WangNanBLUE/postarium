@@ -38,7 +38,7 @@
   overflow: hidden;
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   color: var(--color-text);
   transform-style: preserve-3d;
 }
@@ -78,6 +78,10 @@
   z-index: -2;
   object-fit: cover;
   filter: saturate(0.72) brightness(0.62);
+}
+
+.depth-plane[data-image-state='fallback'] .depth-plane__image {
+  opacity: 0;
 }
 
 .depth-plane__shade {

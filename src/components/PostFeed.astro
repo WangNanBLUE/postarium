@@ -125,7 +125,7 @@ const formatDate = (date: string) =>
     aspect-ratio: 8 / 5;
     overflow: hidden;
     border-radius: var(--radius-card);
-    background: var(--color-surface);
+    background: var(--color-surface-raised);
   }
 
   .post-feed__media img {
@@ -133,6 +133,10 @@ const formatDate = (date: string) =>
     height: 100%;
     object-fit: cover;
     transition: transform var(--duration-medium) var(--ease-out-expo);
+  }
+
+  .post-feed__media[data-image-state='fallback'] img {
+    opacity: 0;
   }
 
   .post-feed__copy {

@@ -47,6 +47,7 @@ export function enhanceDepthScene(root: HTMLElement) {
       const plane = planes[index];
       planeLayer.append(plane);
       plane.dataset.active = String(index === 0);
+      plane.dataset.depthVisible = String(index < 2);
       plane.removeAttribute('draggable');
       for (const property of [
         'opacity',
@@ -66,7 +67,9 @@ export function enhanceDepthScene(root: HTMLElement) {
     root.classList.remove('is-enhanced');
     root.dataset.activeIndex = '0';
     root.dataset.cameraPosition = CAMERA_DISTANCE.toFixed(2);
+    root.dataset.cameraOffset = '0.00,0.00';
     root.dataset.sceneState = 'fallback';
+    root.dataset.renderState = 'settled';
     delete root.dataset.corridorFrames;
     controls.hidden = true;
     announcement.textContent = '';
@@ -223,6 +226,7 @@ export function enhanceDepthScene(root: HTMLElement) {
                 ? { x: mobile ? 320 : 760, y: -34, z: activeZ - PLANE_GAP, rotation: -0.035, opacity: 0.54 }
                 : { x: mobile ? 650 : -750, y: 36, z: activeZ - PLANE_GAP * 2, rotation: 0.028, opacity: 0.24 };
         const { element, cssObject, frame } = spatialPlanes[index];
+        element.dataset.depthVisible = String(!mobile || slot === 0 || slot === 1);
         cssObject.position.set(placement.x, placement.y, placement.z);
         cssObject.rotation.y = placement.rotation;
         frame.position.set(placement.x, placement.y, placement.z - 2);
@@ -255,6 +259,7 @@ export function enhanceDepthScene(root: HTMLElement) {
       lookTarget.set(baseCameraX + pointerX * 0.18, pointerY * 0.18, cameraZ - 1700);
       camera.lookAt(lookTarget);
       root.dataset.cameraPosition = cameraZ.toFixed(2);
+      root.dataset.cameraOffset = `${pointerX.toFixed(2)},${pointerY.toFixed(2)}`;
       webglRenderer.render(scene, camera);
       cssRenderer.render(scene, camera);
     };
@@ -278,11 +283,17 @@ export function enhanceDepthScene(root: HTMLElement) {
         Math.abs(targetCameraZ - cameraZ) > 0.05 ||
         Math.abs(targetPointerX - pointerX) > 0.05 ||
         Math.abs(targetPointerY - pointerY) > 0.05;
-      if (moving) animationFrame = requestAnimationFrame(tick);
+      if (moving) {
+        root.dataset.renderState = 'rendering';
+        animationFrame = requestAnimationFrame(tick);
+      } else {
+        root.dataset.renderState = 'settled';
+      }
     };
 
     const requestRender = () => {
       if (animationFrame === null && !document.hidden && !disposed) {
+        root.dataset.renderState = 'rendering';
         animationFrame = requestAnimationFrame(tick);
       }
     };
@@ -356,9 +367,12 @@ export function enhanceDepthScene(root: HTMLElement) {
       requestRender();
     };
     const onVisibilityChange = () => {
-      if (document.hidden && animationFrame !== null) {
-        cancelAnimationFrame(animationFrame);
-        animationFrame = null;
+      if (document.hidden) {
+        root.dataset.renderState = 'paused';
+        if (animationFrame !== null) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
       } else if (!document.hidden) {
         requestRender();
       }
@@ -393,6 +407,7 @@ export function enhanceDepthScene(root: HTMLElement) {
     syncActiveState();
     onResize();
     render();
+    root.dataset.renderState = 'settled';
     root.dataset.sceneState = 'ready';
   } catch {
     cleanupScene();
