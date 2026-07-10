@@ -1,4 +1,6 @@
 ---
+import SearchDialog from './SearchDialog.astro';
+
 const navigation = [
   { href: '/', label: 'Home' },
   { href: '/posts', label: 'Archive' },
@@ -27,6 +29,7 @@ const isCurrent = (href: string) =>
         }
       </ul>
     </nav>
+    <SearchDialog />
   </div>
 </header>
 
@@ -54,6 +57,10 @@ const isCurrent = (href: string) =>
     backdrop-filter: blur(18px) saturate(125%);
     -webkit-backdrop-filter: blur(18px) saturate(125%);
     pointer-events: auto;
+  }
+
+  nav {
+    margin-left: auto;
   }
 
   .brand {

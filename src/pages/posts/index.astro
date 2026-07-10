@@ -14,12 +14,32 @@ const archivePosts = sortArchive(posts);
   description="按时间浏览 BLUE•FIELD 的文章、项目与生活记录。"
   canonical="/posts"
 >
-  <div class="archive page-shell">
+  <div class="archive page-shell" data-archive>
     <header class="archive__header">
       <h1 class="page-title">所有内容</h1>
       <p class="page-intro">文章、项目与生活片刻依时间排列，保留它们彼此靠近时产生的联系。</p>
     </header>
+    <form class="archive__controls" action="/posts" method="get" data-archive-controls>
+      <fieldset>
+        <legend class="sr-only">内容类型</legend>
+        <label><input type="radio" name="type" value="" checked /> <span>全部</span></label>
+        <label><input type="radio" name="type" value="essay" /> <span>文章</span></label>
+        <label><input type="radio" name="type" value="project" /> <span>项目</span></label>
+        <label><input type="radio" name="type" value="moment" /> <span>随记</span></label>
+      </fieldset>
+      <label class="archive__query">
+        <span class="sr-only">筛选归档</span>
+        <input
+          type="search"
+          name="q"
+          placeholder="筛选标题或简介"
+          autocomplete="off"
+          data-archive-query
+        />
+      </label>
+    </form>
     <PostFeed posts={archivePosts} headingLevel={2} variant="archive" />
+    <p class="archive__empty" data-archive-empty hidden>没有符合条件的内容</p>
   </div>
 </BaseLayout>
 
@@ -30,5 +50,110 @@ const archivePosts = sortArchive(posts);
 
   .archive__header {
     padding-bottom: clamp(3.5rem, 9vw, 7rem);
+  }
+
+  .archive__controls {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3);
+    margin-bottom: var(--space-5);
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-card);
+    background: var(--color-glass);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+  }
+
+  .archive__controls fieldset {
+    display: flex;
+    min-width: 0;
+    gap: var(--space-1);
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .archive__controls label {
+    position: relative;
+  }
+
+  .archive__controls input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .archive__controls label span {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-control);
+    color: var(--color-text-soft);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .archive__controls input[type='radio']:checked + span {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .archive__controls input[type='radio']:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .archive__query {
+    flex: 0 1 18rem;
+  }
+
+  .archive__query input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-input);
+    background: var(--color-surface-raised);
+  }
+
+  .archive__empty {
+    min-height: 16rem;
+    padding-block: var(--space-8);
+    margin: 0;
+    border-top: 1px solid var(--color-edge);
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 767px) {
+    .archive__controls {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .archive__controls fieldset {
+      justify-content: space-between;
+    }
+
+    .archive__controls label span {
+      padding-inline: clamp(0.55rem, 3vw, 0.75rem);
+    }
+
+    .archive__query {
+      flex-basis: auto;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .archive__controls {
+      background: var(--color-surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 </style>

@@ -33,10 +33,18 @@ const formatDate = (date: string) =>
   }).format(new Date(`${date}T00:00:00Z`));
 ---
 
-<ol class:list={['post-feed', `post-feed--${variant}`]}>
+<ol class:list={['post-feed', `post-feed--${variant}`]} data-archive-list={variant === 'archive' ? '' : undefined}>
   {
     posts.map((post) => (
-      <li class="post-feed__item">
+      <li
+        class="post-feed__item"
+        data-post-entry={variant === 'archive' ? '' : undefined}
+        data-post-slug={post.slug}
+        data-post-title={post.title}
+        data-post-description={post.description}
+        data-post-type={post.type}
+        data-post-date={post.date}
+      >
         <article>
           <a class="post-feed__link" href={`/posts/${post.slug}`}>
             <div class="post-feed__media">
