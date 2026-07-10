@@ -1,0 +1,84 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  ogType?: 'website' | 'article';
+}
+
+const siteName = 'BLUE•FIELD';
+const {
+  title = siteName,
+  description = '关于技术实践、创作项目与生活观察的个人博客。',
+  canonical = Astro.url.pathname,
+  image,
+  ogType = 'website',
+} = Astro.props;
+const documentTitle = title === siteName ? siteName : `${title} | ${siteName}`;
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(canonical, baseUrl);
+const imageUrl = image ? new URL(image, baseUrl) : undefined;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="oklch(0.08 0 0)" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <SiteHeader />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <span>© 2026 BLUE•FIELD</span>
+        <span>技术、创作与日常记录</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-footer {
+    padding: var(--space-7) var(--page-gutter);
+    border-top: 1px solid var(--color-edge);
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    justify-content: space-between;
+    width: min(var(--content-wide), 100%);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 767px) {
+    .site-footer__inner {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+  }
+</style>

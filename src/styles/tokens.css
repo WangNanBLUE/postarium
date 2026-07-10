@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --color-bg: oklch(0.08 0 0);
+  --color-surface: oklch(0.135 0.012 225);
+  --color-surface-raised: oklch(0.18 0.014 225);
+  --color-text: oklch(0.96 0.006 225);
+  --color-text-soft: oklch(0.79 0.014 225);
+  --color-text-muted: oklch(0.66 0.016 225);
+  --color-primary: oklch(0.79 0.145 210);
+  --color-primary-soft: oklch(0.79 0.145 210 / 0.14);
+  --color-coral: oklch(0.74 0.17 35);
+  --color-edge: oklch(0.68 0.03 225 / 0.24);
+  --color-edge-strong: oklch(0.79 0.145 210 / 0.5);
+  --color-glass: oklch(0.15 0.014 225 / 0.78);
+  --color-overlay: oklch(0.025 0 0 / 0.36);
+  --color-selection: oklch(0.79 0.145 210 / 0.32);
+
+  --radius-control: 999px;
+  --radius-card: 12px;
+  --radius-input: 8px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --page-gutter: clamp(1rem, 3.8vw, 3.5rem);
+  --content-wide: 76rem;
+  --content-reading: 70ch;
+  --header-height: 5rem;
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-medium: 420ms;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 1rem;
+    --header-height: 4.25rem;
+    --space-8: 3.5rem;
+    --space-9: 5rem;
+  }
+}
