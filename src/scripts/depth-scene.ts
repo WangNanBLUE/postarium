@@ -2,6 +2,7 @@ import { moveDepth, shouldHandleArrow, swipeDirection } from '../lib/depth-state
 
 const CAMERA_DISTANCE = 1180;
 const PLANE_GAP = 880;
+const CORRIDOR_FRAME_COUNT = 10;
 
 for (const sceneRoot of document.querySelectorAll<HTMLElement>('[data-depth-scene]')) {
   void enhanceDepthScene(sceneRoot);
@@ -29,7 +30,52 @@ async function enhanceDepthScene(root: HTMLElement) {
     return;
   }
 
-  let disposeScene: (() => void) | undefined;
+  const cleanupTasks: Array<() => void> = [];
+  let disposed = false;
+  const registerCleanup = (cleanup: () => void) => cleanupTasks.push(cleanup);
+  const restoreFallback = () => {
+    for (let index = 0; index < planes.length; index += 1) {
+      const plane = planes[index];
+      planeLayer.append(plane);
+      plane.dataset.active = String(index === 0);
+      plane.removeAttribute('draggable');
+      for (const property of [
+        'opacity',
+        'pointer-events',
+        'position',
+        'transform',
+        'user-select',
+        'z-index',
+      ]) {
+        plane.style.removeProperty(property);
+      }
+      const link = plane.querySelector<HTMLAnchorElement>('.depth-plane__link');
+      link?.removeAttribute('aria-hidden');
+      link?.removeAttribute('tabindex');
+      link?.style.removeProperty('pointer-events');
+    }
+    root.classList.remove('is-enhanced');
+    root.dataset.activeIndex = '0';
+    root.dataset.cameraPosition = CAMERA_DISTANCE.toFixed(2);
+    root.dataset.sceneState = 'fallback';
+    delete root.dataset.corridorFrames;
+    controls.hidden = true;
+    announcement.textContent = '';
+  };
+  registerCleanup(restoreFallback);
+
+  const cleanupScene = () => {
+    if (disposed) return;
+    disposed = true;
+    for (let index = cleanupTasks.length - 1; index >= 0; index -= 1) {
+      try {
+        cleanupTasks[index]();
+      } catch {
+        // Continue releasing independently owned resources.
+      }
+    }
+    cleanupTasks.length = 0;
+  };
 
   try {
     const [THREE, css3d] = await Promise.all([
@@ -42,6 +88,7 @@ async function enhanceDepthScene(root: HTMLElement) {
     }
 
     const scene = new THREE.Scene();
+    registerCleanup(() => scene.clear());
     scene.background = new THREE.Color(0x07090c);
     scene.fog = new THREE.Fog(0x07090c, 850, 5000);
 
@@ -51,6 +98,10 @@ async function enhanceDepthScene(root: HTMLElement) {
       antialias: true,
       powerPreference: 'high-performance',
     });
+    registerCleanup(() => {
+      webglRenderer.dispose();
+      webglRenderer.forceContextLoss();
+    });
     webglRenderer.setClearColor(0x07090c, 1);
     webglRenderer.domElement.setAttribute('aria-hidden', 'true');
 
@@ -58,33 +109,44 @@ async function enhanceDepthScene(root: HTMLElement) {
     webglLayer.className = 'depth-scene__webgl';
     webglLayer.append(webglRenderer.domElement);
     stage.append(webglLayer);
+    registerCleanup(() => webglLayer.remove());
 
     const cssRenderer = new css3d.CSS3DRenderer();
     cssRenderer.domElement.className = 'depth-scene__css3d';
     cssRenderer.domElement.setAttribute('aria-hidden', 'false');
     stage.append(cssRenderer.domElement);
+    registerCleanup(() => cssRenderer.domElement.remove());
 
-    const disposables: Array<{ dispose: () => void }> = [];
     const grid = new THREE.GridHelper(7200, 72, 0x287680, 0x153238);
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
+    registerCleanup(() => grid.geometry.dispose());
     for (const material of gridMaterials) {
+      registerCleanup(() => material.dispose());
       material.transparent = true;
       material.opacity = 0.32;
     }
     grid.position.set(0, -350, -2200);
     scene.add(grid);
-    disposables.push(grid.geometry, ...gridMaterials);
 
-    const corridorGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(1900, 940, 5600));
+    const corridorGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-950, -430, 0),
+      new THREE.Vector3(950, -430, 0),
+      new THREE.Vector3(950, 470, 0),
+      new THREE.Vector3(-950, 470, 0),
+    ]);
+    registerCleanup(() => corridorGeometry.dispose());
     const corridorMaterial = new THREE.LineBasicMaterial({
       color: 0x2b7b84,
       transparent: true,
-      opacity: 0.13,
+      opacity: 0.2,
     });
-    const corridor = new THREE.LineSegments(corridorGeometry, corridorMaterial);
-    corridor.position.set(0, 40, -2050);
-    scene.add(corridor);
-    disposables.push(corridorGeometry, corridorMaterial);
+    registerCleanup(() => corridorMaterial.dispose());
+    for (let index = 0; index < CORRIDOR_FRAME_COUNT; index += 1) {
+      const corridorFrame = new THREE.LineLoop(corridorGeometry, corridorMaterial);
+      corridorFrame.position.z = 420 - index * 620;
+      scene.add(corridorFrame);
+    }
+    root.dataset.corridorFrames = String(CORRIDOR_FRAME_COUNT);
 
     const spatialPlanes: Array<{
       element: HTMLElement;
@@ -96,15 +158,18 @@ async function enhanceDepthScene(root: HTMLElement) {
       const cssObject = new css3d.CSS3DObject(element);
       scene.add(cssObject);
 
-      const frameGeometry = new THREE.EdgesGeometry(new THREE.PlaneGeometry(700, 450));
+      const planeGeometry = new THREE.PlaneGeometry(700, 450);
+      registerCleanup(() => planeGeometry.dispose());
+      const frameGeometry = new THREE.EdgesGeometry(planeGeometry);
+      registerCleanup(() => frameGeometry.dispose());
       const frameMaterial = new THREE.LineBasicMaterial({
         color: 0x65d5df,
         transparent: true,
         opacity: 0.46,
       });
+      registerCleanup(() => frameMaterial.dispose());
       const frame = new THREE.LineSegments(frameGeometry, frameMaterial);
       scene.add(frame);
-      disposables.push(frameGeometry, frameMaterial);
       spatialPlanes.push({ element, cssObject, frame });
     }
 
@@ -118,8 +183,10 @@ async function enhanceDepthScene(root: HTMLElement) {
     let targetPointerY = 0;
     let baseCameraX = 0;
     let animationFrame: number | null = null;
+    registerCleanup(() => {
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    });
     let touchStartX: number | null = null;
-    let disposed = false;
 
     const relativeSlot = (index: number) => {
       const forward = (index - activeIndex + planes.length) % planes.length;
@@ -133,18 +200,18 @@ async function enhanceDepthScene(root: HTMLElement) {
         const slot = relativeSlot(index);
         const placement =
           slot === -1
-            ? { x: mobile ? -344 : -520, y: 54, z: activeZ + 720, rotation: 0.045, opacity: 0.2 }
+            ? { x: mobile ? -300 : -660, y: 54, z: activeZ + 720, rotation: 0.045, opacity: 0.32 }
             : slot === 0
-              ? { x: mobile ? -58 : 35, y: 0, z: activeZ, rotation: -0.012, opacity: 1 }
+              ? { x: mobile ? -90 : 120, y: 0, z: activeZ, rotation: -0.012, opacity: 1 }
               : slot === 1
-                ? { x: mobile ? 500 : 245, y: -34, z: activeZ - PLANE_GAP, rotation: -0.035, opacity: 0.54 }
-                : { x: -135, y: 36, z: activeZ - PLANE_GAP * 2, rotation: 0.028, opacity: 0.24 };
+                ? { x: mobile ? 320 : 760, y: -34, z: activeZ - PLANE_GAP, rotation: -0.035, opacity: 0.54 }
+                : { x: mobile ? 650 : -750, y: 36, z: activeZ - PLANE_GAP * 2, rotation: 0.028, opacity: 0.24 };
         const { element, cssObject, frame } = spatialPlanes[index];
         cssObject.position.set(placement.x, placement.y, placement.z);
         cssObject.rotation.y = placement.rotation;
         frame.position.set(placement.x, placement.y, placement.z - 2);
         frame.rotation.y = placement.rotation;
-        frame.scale.set(mobile ? 416 / 700 : 1, mobile ? 272 / 450 : 1, 1);
+        frame.scale.set(mobile ? 368 / 700 : 832 / 700, mobile ? 240 / 450 : 464 / 450, 1);
         element.style.opacity = String(placement.opacity);
       }
     };
@@ -280,56 +347,29 @@ async function enhanceDepthScene(root: HTMLElement) {
     };
 
     previousButton.addEventListener('click', onPrevious);
+    registerCleanup(() => previousButton.removeEventListener('click', onPrevious));
     nextButton.addEventListener('click', onNext);
-    for (const plane of planes) plane.addEventListener('click', onPlaneClick);
+    registerCleanup(() => nextButton.removeEventListener('click', onNext));
+    for (const plane of planes) {
+      plane.addEventListener('click', onPlaneClick);
+      registerCleanup(() => plane.removeEventListener('click', onPlaneClick));
+    }
     window.addEventListener('keydown', onKeyDown);
+    registerCleanup(() => window.removeEventListener('keydown', onKeyDown));
     root.addEventListener('pointermove', onPointerMove);
+    registerCleanup(() => root.removeEventListener('pointermove', onPointerMove));
     root.addEventListener('pointerleave', onPointerLeave);
+    registerCleanup(() => root.removeEventListener('pointerleave', onPointerLeave));
     root.addEventListener('touchstart', onTouchStart, { passive: true });
+    registerCleanup(() => root.removeEventListener('touchstart', onTouchStart));
     root.addEventListener('touchend', onTouchEnd, { passive: true });
+    registerCleanup(() => root.removeEventListener('touchend', onTouchEnd));
     window.addEventListener('resize', onResize);
+    registerCleanup(() => window.removeEventListener('resize', onResize));
     document.addEventListener('visibilitychange', onVisibilityChange);
-
-    const restoreFallback = () => {
-      for (const plane of planes) {
-        planeLayer.append(plane);
-        plane.style.removeProperty('opacity');
-        plane.style.removeProperty('transform');
-        plane.style.removeProperty('z-index');
-        plane.style.removeProperty('pointer-events');
-        const link = plane.querySelector<HTMLAnchorElement>('.depth-plane__link');
-        link?.removeAttribute('aria-hidden');
-        link?.removeAttribute('tabindex');
-        link?.style.removeProperty('pointer-events');
-      }
-      root.classList.remove('is-enhanced');
-      controls.hidden = true;
-      root.dataset.sceneState = 'fallback';
-    };
-
-    disposeScene = () => {
-      if (disposed) return;
-      disposed = true;
-      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
-      previousButton.removeEventListener('click', onPrevious);
-      nextButton.removeEventListener('click', onNext);
-      for (const plane of planes) plane.removeEventListener('click', onPlaneClick);
-      window.removeEventListener('keydown', onKeyDown);
-      root.removeEventListener('pointermove', onPointerMove);
-      root.removeEventListener('pointerleave', onPointerLeave);
-      root.removeEventListener('touchstart', onTouchStart);
-      root.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('resize', onResize);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      for (const disposable of disposables) disposable.dispose();
-      webglRenderer.dispose();
-      webglRenderer.forceContextLoss();
-      webglLayer.remove();
-      cssRenderer.domElement.remove();
-      restoreFallback();
-    };
-
-    window.addEventListener('pagehide', disposeScene, { once: true });
+    registerCleanup(() => document.removeEventListener('visibilitychange', onVisibilityChange));
+    window.addEventListener('pagehide', cleanupScene, { once: true });
+    registerCleanup(() => window.removeEventListener('pagehide', cleanupScene));
     root.classList.add('is-enhanced');
     controls.hidden = false;
     syncActiveState();
@@ -337,7 +377,6 @@ async function enhanceDepthScene(root: HTMLElement) {
     render();
     root.dataset.sceneState = 'ready';
   } catch {
-    disposeScene?.();
-    root.dataset.sceneState = 'fallback';
+    cleanupScene();
   }
 }

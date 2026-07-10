@@ -149,8 +149,8 @@
 .is-enhanced .depth-plane {
   top: 0;
   left: 0;
-  width: 42.5rem;
-  height: 26.875rem;
+  width: 52rem;
+  height: 29rem;
   border-color: var(--color-edge);
   transform: none;
   transition:
@@ -273,8 +273,8 @@
   }
 
   .is-enhanced .depth-plane {
-    width: 26rem;
-    height: 17rem;
+    width: 23rem;
+    height: 15rem;
   }
 
   .depth-plane__link {
