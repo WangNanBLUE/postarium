@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-10T00:00:00Z",
+  "title": "Design System: BLUE FIELD",
+  "extensions": {
+    "colorMeta": {
+      "deep-void": {
+        "role": "neutral",
+        "displayName": "Deep Void",
+        "canonical": "oklch(0.08 0 0)",
+        "tonalRamp": ["oklch(0.08 0 0)", "oklch(0.16 0 0)", "oklch(0.28 0 0)", "oklch(0.4 0 0)", "oklch(0.54 0 0)", "oklch(0.68 0 0)", "oklch(0.82 0 0)", "oklch(0.95 0 0)"]
+      },
+      "harbor-surface": {
+        "role": "neutral",
+        "displayName": "Harbor Surface",
+        "canonical": "oklch(0.135 0.012 225)",
+        "tonalRamp": ["oklch(0.13 0.012 225)", "oklch(0.22 0.012 225)", "oklch(0.34 0.012 225)", "oklch(0.46 0.012 225)", "oklch(0.58 0.012 225)", "oklch(0.7 0.012 225)", "oklch(0.83 0.01 225)", "oklch(0.95 0.006 225)"]
+      },
+      "signal-cyan": {
+        "role": "primary",
+        "displayName": "Signal Cyan",
+        "canonical": "oklch(0.79 0.145 210)",
+        "tonalRamp": ["oklch(0.18 0.07 210)", "oklch(0.28 0.1 210)", "oklch(0.4 0.12 210)", "oklch(0.52 0.14 210)", "oklch(0.64 0.145 210)", "oklch(0.76 0.145 210)", "oklch(0.86 0.1 210)", "oklch(0.95 0.04 210)"]
+      },
+      "coral-marker": {
+        "role": "secondary",
+        "displayName": "Coral Marker",
+        "canonical": "oklch(0.74 0.17 35)",
+        "tonalRamp": ["oklch(0.18 0.07 35)", "oklch(0.28 0.1 35)", "oklch(0.4 0.13 35)", "oklch(0.52 0.16 35)", "oklch(0.64 0.17 35)", "oklch(0.74 0.17 35)", "oklch(0.85 0.1 35)", "oklch(0.95 0.035 35)"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Native Display", "purpose": "Featured and route titles only." },
+      "body": { "displayName": "Native Reading", "purpose": "Long-form Chinese and Latin prose." },
+      "label": { "displayName": "Native Label", "purpose": "Navigation, dates, and content types." }
+    },
+    "shadows": [
+      { "name": "image-legibility", "value": "0 2px 8px oklch(0.02 0 0 / 0.55)", "purpose": "Copy directly over photography only." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Camera settling and responsive state changes." },
+      { "name": "duration-fast", "value": "180ms", "purpose": "Hover and focus feedback." },
+      { "name": "duration-medium", "value": "420ms", "purpose": "Image and content transitions." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "767px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Glass Navigation",
+      "kind": "nav",
+      "refersTo": "glass-navigation",
+      "description": "The single liquid surface used for primary site navigation.",
+      "html": "<nav class=\"ds-glass-nav\"><a href=\"#\">BLUE FIELD</a><a aria-current=\"page\" href=\"#\">Archive</a></nav>",
+      "css": ".ds-glass-nav { display:flex; min-height:68px; align-items:center; justify-content:space-between; gap:24px; padding:8px 10px 8px 16px; border:1px solid var(--color-edge); border-radius:12px; background:var(--color-glass); color:var(--color-text); backdrop-filter:blur(18px) saturate(125%); } .ds-glass-nav a { color:inherit; text-decoration:none; } .ds-glass-nav a[aria-current=page] { color:var(--color-primary); } .ds-glass-nav a:focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }"
+    },
+    {
+      "name": "Text Command",
+      "kind": "button",
+      "refersTo": "text-command",
+      "description": "A compact reading or archive command with no decorative container.",
+      "html": "<a class=\"ds-text-command\" href=\"#\">阅读文章</a>",
+      "css": ".ds-text-command { display:inline-flex; min-height:44px; align-items:center; color:var(--color-primary); font-weight:650; text-decoration:underline; text-underline-offset:.3em; } .ds-text-command:hover { text-decoration-thickness:2px; } .ds-text-command:focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }"
+    },
+    {
+      "name": "Article Feed Entry",
+      "kind": "card",
+      "refersTo": "article-plane",
+      "description": "An image-led entry that relies on spacing instead of a card shell.",
+      "html": "<article class=\"ds-feed-entry\"><img src=\"/images/order-and-chance.webp\" alt=\"建筑结构与天空\"><div><small>文章 / 2026.07.08</small><h3>在秩序与偶然之间</h3></div></article>",
+      "css": ".ds-feed-entry { display:grid; grid-template-columns:1.35fr .8fr; gap:32px; align-items:end; padding:48px 0; border-top:1px solid var(--color-edge); color:var(--color-text); } .ds-feed-entry img { width:100%; aspect-ratio:8/5; object-fit:cover; border-radius:12px; } .ds-feed-entry small { color:var(--color-text-muted); } .ds-feed-entry h3 { margin:12px 0 0; font-size:clamp(26px,3vw,48px); letter-spacing:-.035em; }"
+    },
+    {
+      "name": "Reading Surface",
+      "kind": "custom",
+      "description": "The quiet long-form prose surface shared by all article routes.",
+      "html": "<article class=\"ds-reading\"><h1>在秩序与偶然之间</h1><p>内容保持清晰、克制，并在长时间阅读中维持稳定节奏。</p></article>",
+      "css": ".ds-reading { max-width:70ch; margin-inline:auto; color:var(--color-text-soft); font:400 18px/1.95 var(--font-sans); } .ds-reading h1 { color:var(--color-text); font-size:clamp(48px,8vw,92px); line-height:1.08; letter-spacing:-.04em; } .ds-reading a { color:var(--color-primary); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "内容深场",
+    "overview": "BLUE FIELD behaves like a dark viewing room with several clear depths. Content is understood first and spatial hierarchy is felt second. The system rejects generic SaaS layouts, decorative glass, and motion that obscures reading order.",
+    "keyCharacteristics": ["Full-bleed imagery with readable hierarchy", "Near-black tonal surfaces and one cyan signal", "Coral reserved for content type", "Native system typography", "Liquid glass reserved for controls"],
+    "rules": [
+      { "name": "The Two-Signal Rule", "body": "Cyan communicates action and focus. Coral communicates content type. Never swap their jobs.", "section": "colors" },
+      { "name": "The Theme Lock Rule", "body": "Every route stays dark. Do not insert a light paper section between dark surfaces.", "section": "colors" },
+      { "name": "The Native Weight Rule", "body": "Create hierarchy through size, weight, image scale, and position. Do not introduce a decorative serif or monospace costume.", "section": "typography" },
+      { "name": "The Real Depth Rule", "body": "If a surface needs to feel farther away, move it in the spatial hierarchy. Do not fake distance with a larger shadow.", "section": "elevation" }
+    ],
+    "dos": ["Do let one featured article dominate the first viewport.", "Do preserve 65-72 character reading lines and high text contrast.", "Do use local, credited images with fixed dimensions.", "Do keep every core route usable before 3D enhancement."],
+    "donts": ["Don't build a generic SaaS landing page.", "Don't use decorative glassmorphism on every surface.", "Don't let 3D motion obscure text or reading order.", "Don't introduce warm beige templates, purple-blue gradients, glowing blobs, or gradient text."]
+  }
+}
