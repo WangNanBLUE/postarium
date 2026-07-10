@@ -1,54 +1,24 @@
 ---
 import { getCollection } from 'astro:content';
+import DepthScene from '../components/DepthScene.astro';
 import PostFeed from '../components/PostFeed.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { sortArchive, sortFeatured } from '../lib/posts';
 
 const entries = await getCollection('posts');
 const posts = entries.map((entry) => ({ slug: entry.id, ...entry.data }));
-const featured = sortFeatured(posts)[0];
+const featuredPosts = sortFeatured(posts);
+const featured = featuredPosts[0];
 
 if (!featured) {
   throw new Error('At least one featured post is required');
 }
 
 const recentPosts = sortArchive(posts);
-const typeLabels = {
-  essay: '文章',
-  project: '项目',
-  moment: '随记',
-};
-const featuredDate = new Intl.DateTimeFormat('zh-CN', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'UTC',
-}).format(new Date(`${featured.date}T00:00:00Z`));
 ---
 
 <BaseLayout description={featured.description} image={featured.image}>
-  <section class="home-hero" aria-labelledby="featured-title">
-    <img
-      class="home-hero__image"
-      src={featured.image}
-      alt={featured.imageAlt}
-      width="1600"
-      height="1000"
-      fetchpriority="high"
-    />
-    <div class="home-hero__content">
-      <div class="home-hero__meta">
-        <span>{typeLabels[featured.type]}</span>
-        <span aria-hidden="true">/</span>
-        <time datetime={featured.date}>{featuredDate}</time>
-      </div>
-      <h1 id="featured-title">
-        <a href={`/posts/${featured.slug}`}>{featured.title}</a>
-      </h1>
-      <p>{featured.description}</p>
-      <a class="home-hero__link" href={`/posts/${featured.slug}`}>阅读文章 <span aria-hidden="true">↗</span></a>
-    </div>
-  </section>
+  <DepthScene posts={featuredPosts} />
 
   <section class="recent page-shell" aria-labelledby="recent-title">
     <header class="recent__header">
@@ -60,107 +30,6 @@ const featuredDate = new Intl.DateTimeFormat('zh-CN', {
 </BaseLayout>
 
 <style>
-  .home-hero {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    min-height: min(68svh, 44rem);
-    align-items: flex-end;
-    overflow: hidden;
-    background: var(--color-surface);
-  }
-
-  .home-hero::after {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    background: var(--color-overlay);
-    content: '';
-    pointer-events: none;
-  }
-
-  .home-hero__image {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 48%;
-    filter: saturate(0.82) brightness(0.72);
-    transform: scale(1.005);
-    transition: transform 1.2s var(--ease-out-expo);
-  }
-
-  .home-hero:hover .home-hero__image {
-    transform: scale(1.02);
-  }
-
-  .home-hero__content {
-    position: relative;
-    z-index: 1;
-    width: min(var(--content-wide), calc(100% - 2 * var(--page-gutter)));
-    margin-inline: auto;
-    padding: clamp(3rem, 8vw, 6rem) 0;
-  }
-
-  .home-hero__meta {
-    display: flex;
-    gap: 0.7rem;
-    align-items: center;
-    margin-bottom: var(--space-4);
-    color: var(--color-text-soft);
-    font-size: 0.78rem;
-  }
-
-  .home-hero__meta span:first-child {
-    color: var(--color-coral);
-    font-weight: 720;
-  }
-
-  .home-hero h1 {
-    max-width: 12ch;
-    font-size: clamp(3.3rem, 9vw, 6rem);
-    letter-spacing: -0.04em;
-    text-shadow: 0 2px 8px oklch(0.02 0 0 / 0.55);
-  }
-
-  .home-hero h1 a {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .home-hero p {
-    max-width: 50ch;
-    margin: var(--space-5) 0 0;
-    color: var(--color-text);
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    line-height: 1.75;
-    text-shadow: 0 1px 6px oklch(0.02 0 0 / 0.7);
-  }
-
-  .home-hero__link {
-    display: inline-flex;
-    min-height: 2.75rem;
-    gap: var(--space-2);
-    align-items: center;
-    margin-top: var(--space-5);
-    color: var(--color-primary);
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
-  }
-
-  .home-hero__link span {
-    transition: transform var(--duration-fast) var(--ease-out-expo);
-  }
-
-  .home-hero__link:hover span {
-    transform: translate(0.15rem, -0.15rem);
-  }
-
   .recent {
     padding: var(--space-8) 0 var(--space-9);
   }
@@ -178,23 +47,6 @@ const featuredDate = new Intl.DateTimeFormat('zh-CN', {
   }
 
   @media (max-width: 767px) {
-    .home-hero {
-      min-height: min(68svh, 38rem);
-    }
-
-    .home-hero__content {
-      padding-bottom: var(--space-7);
-    }
-
-    .home-hero h1 {
-      font-size: clamp(3rem, 15vw, 4.2rem);
-    }
-
-    .home-hero p {
-      max-width: 34ch;
-      font-size: 0.98rem;
-    }
-
     .recent__header {
       align-items: flex-end;
     }
@@ -206,17 +58,6 @@ const featuredDate = new Intl.DateTimeFormat('zh-CN', {
     .recent__header .text-link {
       flex: none;
       font-size: 0.82rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .home-hero__image,
-    .home-hero__link span {
-      transition: none;
-    }
-
-    .home-hero:hover .home-hero__image {
-      transform: scale(1.005);
     }
   }
 </style>

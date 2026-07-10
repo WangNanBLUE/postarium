@@ -67,7 +67,14 @@ test('mobile navigation and command links have 44px touch targets', async ({ pag
   };
 
   await page.goto('/');
-  for (const name of ['BLUE FIELD 首页', 'Home', 'Archive', 'About', '阅读文章', '查看全部']) {
+  for (const name of [
+    'BLUE FIELD 首页',
+    'Home',
+    'Archive',
+    'About',
+    '阅读《在秩序与偶然之间》',
+    '查看全部',
+  ]) {
     await expectTouchHeight(name);
   }
 

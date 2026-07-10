@@ -1,0 +1,96 @@
+---
+import type { PostType } from '../lib/posts';
+import '../styles/depth-scene.css';
+
+interface ScenePost {
+  slug: string;
+  title: string;
+  description: string;
+  date: string;
+  type: PostType;
+  image: string;
+  imageAlt: string;
+}
+
+interface Props {
+  posts: ScenePost[];
+}
+
+const { posts } = Astro.props;
+const scenePosts = posts.slice(0, 4);
+const typeLabels: Record<PostType, string> = {
+  essay: '文章',
+  project: '项目',
+  moment: '随记',
+};
+const formatDate = (date: string) =>
+  new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`));
+---
+
+<section
+  class="depth-scene"
+  data-depth-scene
+  data-scene-state="fallback"
+  data-active-index="0"
+  data-camera-position="1180.00"
+  aria-label="精选文章"
+>
+  <div class="depth-scene__stage" data-scene-stage aria-live="off">
+    <div class="depth-scene__fallback" data-plane-layer>
+      {
+        scenePosts.map((post, index) => {
+          const Heading = index === 0 ? 'h1' : 'h2';
+          return (
+            <article
+              class="depth-plane"
+              data-plane-index={index}
+              data-active={index === 0 ? 'true' : 'false'}
+              aria-labelledby={`depth-title-${index}`}
+            >
+              <img
+                class="depth-plane__image"
+                src={post.image}
+                alt={post.imageAlt}
+                width="1600"
+                height="1000"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+              />
+              <div class="depth-plane__shade" aria-hidden="true" />
+              <div class="depth-plane__copy">
+                <div class="depth-plane__meta">
+                  <span>{typeLabels[post.type]}</span>
+                  <time datetime={post.date}>{formatDate(post.date)}</time>
+                </div>
+                <Heading id={`depth-title-${index}`}>{post.title}</Heading>
+                <p>{post.description}</p>
+                <a
+                  class="depth-plane__link"
+                  href={`/posts/${post.slug}`}
+                  aria-label={`阅读《${post.title}》`}
+                >
+                  阅读文章 <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div class="depth-scene__controls" data-scene-controls hidden>
+    <button type="button" data-depth-previous aria-label="Previous" title="Previous">←</button>
+    <button type="button" data-depth-next aria-label="Next" title="Next">→</button>
+  </div>
+
+  <p class="sr-only" data-depth-announcement aria-live="polite"></p>
+</section>
+
+<script src="../scripts/depth-scene.ts"></script>

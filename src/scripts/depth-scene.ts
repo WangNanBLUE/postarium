@@ -1,0 +1,343 @@
+import { moveDepth, shouldHandleArrow, swipeDirection } from '../lib/depth-state';
+
+const CAMERA_DISTANCE = 1180;
+const PLANE_GAP = 880;
+
+for (const sceneRoot of document.querySelectorAll<HTMLElement>('[data-depth-scene]')) {
+  void enhanceDepthScene(sceneRoot);
+}
+
+async function enhanceDepthScene(root: HTMLElement) {
+  const stage = root.querySelector<HTMLElement>('[data-scene-stage]');
+  const planeLayer = root.querySelector<HTMLElement>('[data-plane-layer]');
+  const controls = root.querySelector<HTMLElement>('[data-scene-controls]');
+  const previousButton = root.querySelector<HTMLButtonElement>('[data-depth-previous]');
+  const nextButton = root.querySelector<HTMLButtonElement>('[data-depth-next]');
+  const announcement = root.querySelector<HTMLElement>('[data-depth-announcement]');
+  const planes = Array.from(root.querySelectorAll<HTMLElement>('[data-plane-index]')).slice(0, 4);
+
+  if (
+    !stage ||
+    !planeLayer ||
+    !controls ||
+    !previousButton ||
+    !nextButton ||
+    !announcement ||
+    planes.length !== 4
+  ) {
+    root.dataset.sceneState = 'fallback';
+    return;
+  }
+
+  let disposeScene: (() => void) | undefined;
+
+  try {
+    const [THREE, css3d] = await Promise.all([
+      import('three'),
+      import('three/addons/renderers/CSS3DRenderer.js'),
+    ]);
+    const probe = document.createElement('canvas');
+    if (!probe.getContext('webgl2') && !probe.getContext('webgl')) {
+      throw new Error('WebGL unavailable');
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07090c);
+    scene.fog = new THREE.Fog(0x07090c, 850, 5000);
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 1, 8000);
+    const lookTarget = new THREE.Vector3();
+    const webglRenderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    webglRenderer.setClearColor(0x07090c, 1);
+    webglRenderer.domElement.setAttribute('aria-hidden', 'true');
+
+    const webglLayer = document.createElement('div');
+    webglLayer.className = 'depth-scene__webgl';
+    webglLayer.append(webglRenderer.domElement);
+    stage.append(webglLayer);
+
+    const cssRenderer = new css3d.CSS3DRenderer();
+    cssRenderer.domElement.className = 'depth-scene__css3d';
+    cssRenderer.domElement.setAttribute('aria-hidden', 'false');
+    stage.append(cssRenderer.domElement);
+
+    const disposables: Array<{ dispose: () => void }> = [];
+    const grid = new THREE.GridHelper(7200, 72, 0x287680, 0x153238);
+    const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
+    for (const material of gridMaterials) {
+      material.transparent = true;
+      material.opacity = 0.32;
+    }
+    grid.position.set(0, -350, -2200);
+    scene.add(grid);
+    disposables.push(grid.geometry, ...gridMaterials);
+
+    const corridorGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(1900, 940, 5600));
+    const corridorMaterial = new THREE.LineBasicMaterial({
+      color: 0x2b7b84,
+      transparent: true,
+      opacity: 0.13,
+    });
+    const corridor = new THREE.LineSegments(corridorGeometry, corridorMaterial);
+    corridor.position.set(0, 40, -2050);
+    scene.add(corridor);
+    disposables.push(corridorGeometry, corridorMaterial);
+
+    const spatialPlanes: Array<{
+      element: HTMLElement;
+      cssObject: InstanceType<typeof css3d.CSS3DObject>;
+      frame: InstanceType<typeof THREE.LineSegments>;
+    }> = [];
+
+    for (const element of planes) {
+      const cssObject = new css3d.CSS3DObject(element);
+      scene.add(cssObject);
+
+      const frameGeometry = new THREE.EdgesGeometry(new THREE.PlaneGeometry(700, 450));
+      const frameMaterial = new THREE.LineBasicMaterial({
+        color: 0x65d5df,
+        transparent: true,
+        opacity: 0.46,
+      });
+      const frame = new THREE.LineSegments(frameGeometry, frameMaterial);
+      scene.add(frame);
+      disposables.push(frameGeometry, frameMaterial);
+      spatialPlanes.push({ element, cssObject, frame });
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeIndex = 0;
+    let cameraZ = CAMERA_DISTANCE;
+    let targetCameraZ = CAMERA_DISTANCE;
+    let pointerX = 0;
+    let pointerY = 0;
+    let targetPointerX = 0;
+    let targetPointerY = 0;
+    let baseCameraX = 0;
+    let animationFrame: number | null = null;
+    let touchStartX: number | null = null;
+    let disposed = false;
+
+    const relativeSlot = (index: number) => {
+      const forward = (index - activeIndex + planes.length) % planes.length;
+      return forward === planes.length - 1 ? -1 : forward;
+    };
+
+    const placePlanes = () => {
+      const activeZ = -activeIndex * PLANE_GAP;
+      const mobile = root.clientWidth < 768;
+      for (let index = 0; index < spatialPlanes.length; index += 1) {
+        const slot = relativeSlot(index);
+        const placement =
+          slot === -1
+            ? { x: mobile ? -344 : -520, y: 54, z: activeZ + 720, rotation: 0.045, opacity: 0.2 }
+            : slot === 0
+              ? { x: mobile ? -58 : 35, y: 0, z: activeZ, rotation: -0.012, opacity: 1 }
+              : slot === 1
+                ? { x: mobile ? 500 : 245, y: -34, z: activeZ - PLANE_GAP, rotation: -0.035, opacity: 0.54 }
+                : { x: -135, y: 36, z: activeZ - PLANE_GAP * 2, rotation: 0.028, opacity: 0.24 };
+        const { element, cssObject, frame } = spatialPlanes[index];
+        cssObject.position.set(placement.x, placement.y, placement.z);
+        cssObject.rotation.y = placement.rotation;
+        frame.position.set(placement.x, placement.y, placement.z - 2);
+        frame.rotation.y = placement.rotation;
+        frame.scale.set(mobile ? 416 / 700 : 1, mobile ? 272 / 450 : 1, 1);
+        element.style.opacity = String(placement.opacity);
+      }
+    };
+
+    const syncActiveState = () => {
+      root.dataset.activeIndex = String(activeIndex);
+      for (let index = 0; index < planes.length; index += 1) {
+        const active = index === activeIndex;
+        const plane = planes[index];
+        const link = plane.querySelector<HTMLAnchorElement>('.depth-plane__link');
+        plane.dataset.active = String(active);
+        plane.style.pointerEvents = active ? 'none' : 'auto';
+        if (link) {
+          link.tabIndex = active ? 0 : -1;
+          link.setAttribute('aria-hidden', String(!active));
+          link.style.pointerEvents = active ? 'auto' : 'none';
+        }
+      }
+      announcement.textContent = planes[activeIndex].querySelector('h1, h2')?.textContent ?? '';
+      placePlanes();
+    };
+
+    const render = () => {
+      camera.position.set(baseCameraX + pointerX, pointerY, cameraZ);
+      lookTarget.set(baseCameraX + pointerX * 0.18, pointerY * 0.18, cameraZ - 1700);
+      camera.lookAt(lookTarget);
+      root.dataset.cameraPosition = cameraZ.toFixed(2);
+      webglRenderer.render(scene, camera);
+      cssRenderer.render(scene, camera);
+    };
+
+    const tick = () => {
+      animationFrame = null;
+      if (disposed || document.hidden) return;
+
+      if (reducedMotion.matches) {
+        cameraZ = targetCameraZ;
+        pointerX = 0;
+        pointerY = 0;
+      } else {
+        cameraZ += (targetCameraZ - cameraZ) * 0.14;
+        pointerX += (targetPointerX - pointerX) * 0.16;
+        pointerY += (targetPointerY - pointerY) * 0.16;
+      }
+
+      render();
+      const moving =
+        Math.abs(targetCameraZ - cameraZ) > 0.05 ||
+        Math.abs(targetPointerX - pointerX) > 0.05 ||
+        Math.abs(targetPointerY - pointerY) > 0.05;
+      if (moving) animationFrame = requestAnimationFrame(tick);
+    };
+
+    const requestRender = () => {
+      if (animationFrame === null && !document.hidden && !disposed) {
+        animationFrame = requestAnimationFrame(tick);
+      }
+    };
+
+    const setActive = (nextIndex: number) => {
+      activeIndex = nextIndex;
+      targetCameraZ = -activeIndex * PLANE_GAP + CAMERA_DISTANCE;
+      if (reducedMotion.matches) cameraZ = targetCameraZ;
+      syncActiveState();
+      requestRender();
+    };
+
+    const move = (direction: -1 | 1) => setActive(moveDepth(activeIndex, direction, planes.length));
+    const onPrevious = () => move(-1);
+    const onNext = () => move(1);
+    const onPlaneClick = (event: MouseEvent) => {
+      const plane = (event.currentTarget as HTMLElement);
+      const index = Number(plane.dataset.planeIndex);
+      if (index !== activeIndex) {
+        event.preventDefault();
+        setActive(index);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||
+        !shouldHandleArrow(document.activeElement, document.querySelector('dialog[open]') !== null)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (reducedMotion.matches || event.pointerType === 'touch') return;
+      const bounds = root.getBoundingClientRect();
+      targetPointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 28;
+      targetPointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * -16;
+      requestRender();
+    };
+    const onPointerLeave = () => {
+      targetPointerX = 0;
+      targetPointerY = 0;
+      requestRender();
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartX = event.touches[0]?.clientX ?? null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (touchStartX === null) return;
+      const endX = event.changedTouches[0]?.clientX;
+      if (endX !== undefined) {
+        const direction = swipeDirection(touchStartX - endX);
+        if (direction) move(direction);
+      }
+      touchStartX = null;
+    };
+    const onResize = () => {
+      const width = root.clientWidth;
+      const height = root.clientHeight;
+      if (!width || !height) return;
+      baseCameraX = width < 768 ? -58 : 0;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      webglRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      webglRenderer.setSize(width, height, false);
+      cssRenderer.setSize(width, height);
+      placePlanes();
+      requestRender();
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden && animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      } else if (!document.hidden) {
+        requestRender();
+      }
+    };
+
+    previousButton.addEventListener('click', onPrevious);
+    nextButton.addEventListener('click', onNext);
+    for (const plane of planes) plane.addEventListener('click', onPlaneClick);
+    window.addEventListener('keydown', onKeyDown);
+    root.addEventListener('pointermove', onPointerMove);
+    root.addEventListener('pointerleave', onPointerLeave);
+    root.addEventListener('touchstart', onTouchStart, { passive: true });
+    root.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const restoreFallback = () => {
+      for (const plane of planes) {
+        planeLayer.append(plane);
+        plane.style.removeProperty('opacity');
+        plane.style.removeProperty('transform');
+        plane.style.removeProperty('z-index');
+        plane.style.removeProperty('pointer-events');
+        const link = plane.querySelector<HTMLAnchorElement>('.depth-plane__link');
+        link?.removeAttribute('aria-hidden');
+        link?.removeAttribute('tabindex');
+        link?.style.removeProperty('pointer-events');
+      }
+      root.classList.remove('is-enhanced');
+      controls.hidden = true;
+      root.dataset.sceneState = 'fallback';
+    };
+
+    disposeScene = () => {
+      if (disposed) return;
+      disposed = true;
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+      previousButton.removeEventListener('click', onPrevious);
+      nextButton.removeEventListener('click', onNext);
+      for (const plane of planes) plane.removeEventListener('click', onPlaneClick);
+      window.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('pointermove', onPointerMove);
+      root.removeEventListener('pointerleave', onPointerLeave);
+      root.removeEventListener('touchstart', onTouchStart);
+      root.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      for (const disposable of disposables) disposable.dispose();
+      webglRenderer.dispose();
+      webglRenderer.forceContextLoss();
+      webglLayer.remove();
+      cssRenderer.domElement.remove();
+      restoreFallback();
+    };
+
+    window.addEventListener('pagehide', disposeScene, { once: true });
+    root.classList.add('is-enhanced');
+    controls.hidden = false;
+    syncActiveState();
+    onResize();
+    render();
+    root.dataset.sceneState = 'ready';
+  } catch {
+    disposeScene?.();
+    root.dataset.sceneState = 'fallback';
+  }
+}
