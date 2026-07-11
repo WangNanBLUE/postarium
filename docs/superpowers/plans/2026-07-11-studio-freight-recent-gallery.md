@@ -189,3 +189,34 @@ Keep the heading in the central grid area and move `/posts` into an independentl
 Run: `npm run build && npm test && npx playwright test --project=chromium`
 
 Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
+
+### Task 7: Active Article Background
+
+**Files:**
+- Modify: `e2e/routes.spec.ts`
+- Modify: `src/components/RecentGallery.astro`
+- Modify: `src/scripts/recent-gallery.ts`
+
+- [ ] **Step 1: Write a failing background-state test**
+
+Hover and focus a gallery tile, then assert `[data-recent-gallery]` exposes that tile's image URL as its active background and `data-background-active="true"`. Move outside or blur and assert the active state is removed.
+
+- [ ] **Step 2: Verify RED**
+
+Run: `npx playwright test e2e/routes.spec.ts --project=chromium -g "gallery background"`
+
+Expected: FAIL because the gallery does not expose an active background state.
+
+- [ ] **Step 3: Implement the background layers**
+
+Add two non-interactive background layers and a dark contrast veil behind the grid content. Include image source in each shuffled tile payload. When active state changes, update the inactive layer, crossfade it into view, and publish the active source on the gallery dataset without changing grid geometry.
+
+- [ ] **Step 4: Restore and reduce motion**
+
+When no tile is hovered or focused, fade both image layers out to the solid poster color. Under `prefers-reduced-motion`, switch opacity immediately.
+
+- [ ] **Step 5: Verify all behavior**
+
+Run: `npm run build && npm test && npx playwright test --project=chromium`
+
+Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
