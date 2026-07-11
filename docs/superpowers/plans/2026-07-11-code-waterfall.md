@@ -87,3 +87,33 @@ Run: `rsync -a --delete dist/ outputs/blog-preview/ && diff -qr dist outputs/blo
 
 Expected: build passes, at least 24 unit tests pass, all browser tests pass, and static output matches `dist`.
 
+### Task 4: Convert The Stream To Binary-Only Data
+
+**Files:**
+- Modify: `e2e/depth.spec.ts`
+- Modify: `src/components/DepthScene.astro`
+- Modify: `src/styles/depth-scene.css`
+
+- [ ] **Step 1: Replace the content contract**
+
+Assert every `[data-code-token]` text matches `^[01]+$`, at least four different token lengths are present, and no former TypeScript keyword remains.
+
+- [ ] **Step 2: Verify RED**
+
+Run: `npx playwright test e2e/depth.spec.ts --project=chromium -g "binary waterfall"`
+
+Expected: FAIL because the current stream contains TypeScript words and punctuation.
+
+- [ ] **Step 3: Implement deterministic binary groups**
+
+Replace the lexical token pool with varied binary groups from one to sixteen digits. Keep twenty columns, eighteen groups per column, current timing, negative delays, positions, and mobile visibility behavior.
+
+- [ ] **Step 4: Simplify color classes**
+
+Replace syntax kinds with two alternating binary tones using restrained cyan and green. Preserve existing column opacity and reduced-motion rules.
+
+- [ ] **Step 5: Verify all behavior**
+
+Run: `npm run build && npm test && npx playwright test --project=chromium`
+
+Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
