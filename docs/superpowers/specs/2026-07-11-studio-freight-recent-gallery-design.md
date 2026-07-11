@@ -6,7 +6,7 @@ Replace only the homepage `最近更新` section with a full-screen editorial po
 
 ## Visual Structure
 
-The section occupies one desktop viewport and behaves as a self-contained poster canvas. A seven-column by five-row grid uses equal image cells and a 12px-equivalent responsive gap. Nineteen image tiles occupy deliberate cells around a large central negative-space area. The center contains `最近更新` and a restrained `查看全部` link.
+The section occupies one desktop viewport and behaves as a self-contained poster canvas. A seven-column by five-row grid uses equal image cells and a 12px-equivalent responsive gap. Nineteen image tiles occupy deliberate cells around a large central negative-space area. The center contains only the dynamic `最近更新` heading. A restrained `查看全部` link sits at the gallery's top-left content inset, below the fixed site navigation.
 
 Tiles have square corners, no glass shell, no metadata overlay, and no card treatment. Existing local article images fill each cell with `object-fit: cover`. Eight articles repeat across the nineteen cells with varied crop positions so repeated sources do not look identical.
 
@@ -29,6 +29,8 @@ Reduced-motion users receive no scaling or animated rearrangement. The gallery d
 At desktop widths, the section uses the complete seven-by-five poster. At tablet widths, it uses a four-column composition with fewer visible repetitions while retaining central negative space.
 
 At mobile widths, the section becomes a sparse fixed-height two-column poster. It shows only a small subset of tiles around a centered title, matching Studio Freight's mobile restraint rather than shrinking the desktop layout. Hidden repetitions are removed from layout and accessibility traversal. The section must not overflow horizontally.
+
+The `查看全部` action remains at the gallery's top-left inset on mobile and keeps a minimum 44px touch height without occupying a poster grid cell.
 
 ## Content And Navigation
 
