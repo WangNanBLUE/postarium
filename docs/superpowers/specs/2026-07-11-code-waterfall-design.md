@@ -6,13 +6,13 @@ Replace only the decorative character stream behind the homepage 3D article sphe
 
 ## Content
 
-The stream uses only binary digits. Its deterministic token pool contains varied groups such as `0`, `1`, `01`, `1010`, `001101`, and longer byte-like sequences. No letters, punctuation, comments, or non-binary numerals appear in the visible stream.
+The stream uses only binary digits. Every visible row contains exactly one `0` or `1`, and each column is fixed to one character width. No horizontal binary strings, letters, punctuation, comments, or non-binary numerals appear in the visible stream.
 
-Different group lengths preserve a structured data-flow rhythm without returning to the original single-character punctuation rain.
+Deterministic bit sequences and independently timed columns preserve a structured vertical data-flow rhythm without returning to the original punctuation rain.
 
 ## Composition
 
-Desktop uses approximately twenty independently animated columns with eighteen fragments each. Columns vary in horizontal position, width, duration, delay, and opacity. Token lines use compact monospaced typography and enough vertical spacing to remain recognizable as code.
+Desktop uses twenty independently animated one-character columns with forty-four bits each. Columns vary in horizontal position, duration, delay, tone, and opacity. Compact monospaced typography and vertical line spacing make the direction unambiguously downward.
 
 Mobile hides alternating columns, leaving approximately ten streams. The character layer stays behind WebGL particles and semantic article cards and remains non-interactive and hidden from assistive technology.
 
@@ -28,8 +28,8 @@ Under `prefers-reduced-motion`, columns stop moving and remain as a static code 
 
 ## Verification
 
-- Every visible token matches the binary-only pattern `^[01]+$`.
-- The stream contains multiple binary group lengths and no punctuation or letters.
+- Every visible token matches the binary-only pattern `^[01]$`.
+- Every stream column is one character wide and contains no horizontal binary strings.
 - Desktop renders twenty columns and mobile visibly reduces the column count.
 - At least two binary tone classes have distinct computed colors.
 - The stream remains behind WebGL and CSS3D layers.
