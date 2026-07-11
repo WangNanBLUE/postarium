@@ -1,4 +1,4 @@
-# TypeScript Code Waterfall Design
+# Binary Code Waterfall Design
 
 ## Scope
 
@@ -6,9 +6,9 @@ Replace only the decorative character stream behind the homepage 3D article sphe
 
 ## Content
 
-The stream uses short TypeScript and JavaScript lexical fragments instead of isolated punctuation. Its deterministic token pool includes keywords (`const`, `async`, `await`, `return`), functions (`map()`, `filter()`, `render()`), values (`null`, `true`, numeric literals), strings, comments, properties, brackets, and operators.
+The stream uses only binary digits. Its deterministic token pool contains varied groups such as `0`, `1`, `01`, `1010`, `001101`, and longer byte-like sequences. No letters, punctuation, comments, or non-binary numerals appear in the visible stream.
 
-Each column contains coherent-looking fragments but does not attempt to form executable source code. This keeps the layer decorative and prevents long readable lines from competing with article titles.
+Different group lengths preserve a structured data-flow rhythm without returning to the original single-character punctuation rain.
 
 ## Composition
 
@@ -18,14 +18,7 @@ Mobile hides alternating columns, leaving approximately ten streams. The charact
 
 ## Syntax Color
 
-Use restrained syntax highlighting derived from the existing palette:
-
-- Cyan for functions and properties.
-- Soft green for keywords and values.
-- Coral for strings and numeric literals.
-- Muted gray for comments and operators.
-
-Colors remain faint enough to preserve card contrast and must not merge into the particle colors as solid bright lines.
+Use restrained cyan and soft-green variations across binary groups. Brightness differs subtly by token group and column, but the stream does not imply syntax categories. Colors remain faint enough to preserve card contrast and must not merge into the particle colors as solid bright lines.
 
 ## Motion And Performance
 
@@ -35,11 +28,10 @@ Under `prefers-reduced-motion`, columns stop moving and remain as a static code 
 
 ## Verification
 
-- The stream contains recognizable TypeScript keywords, function fragments, values, strings, and comments.
-- The old punctuation-only alphabet is removed.
+- Every visible token matches the binary-only pattern `^[01]+$`.
+- The stream contains multiple binary group lengths and no punctuation or letters.
 - Desktop renders twenty columns and mobile visibly reduces the column count.
-- At least four syntax token classes have distinct computed colors.
+- At least two binary tone classes have distinct computed colors.
 - The stream remains behind WebGL and CSS3D layers.
 - Reduced motion disables the falling animation.
 - Build, unit tests, and browser tests pass.
-
