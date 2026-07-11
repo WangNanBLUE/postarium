@@ -133,3 +133,33 @@ Expected: no differences.
 
 Restart the Astro dev server on `127.0.0.1:4322` only if its compiled scope is stale, then reload the homepage and verify `[data-recent-gallery]` is visible.
 
+### Task 5: Active Article Title Interaction
+
+**Files:**
+- Modify: `e2e/routes.spec.ts`
+- Modify: `src/components/RecentGallery.astro`
+- Modify: `src/scripts/recent-gallery.ts`
+
+- [ ] **Step 1: Write failing hover and focus tests**
+
+At desktop width, hover a unique gallery tile and assert `[data-recent-title]` equals its `data-post-title`; move the pointer outside the gallery tiles and assert the text restores to `最近更新`. Focus the same tile with the keyboard and assert the same title change, then blur it and assert restoration.
+
+- [ ] **Step 2: Verify RED**
+
+Run: `npx playwright test e2e/routes.spec.ts --project=chromium -g "gallery title"`
+
+Expected: FAIL because tiles do not expose `data-post-title` and the center heading is static.
+
+- [ ] **Step 3: Implement stable title state**
+
+Add `data-recent-title` to the heading and `data-post-title` to each tile. In `recent-gallery.ts`, update the heading on `pointerenter` and `focus`, restore it on `pointerleave` and `blur`, and include the title whenever shuffled payloads are reassigned. Do not modify cell placement or DOM order.
+
+- [ ] **Step 4: Add the restrained transition**
+
+Give the heading a stable minimum block size and a short opacity transition. Disable that transition under `prefers-reduced-motion`.
+
+- [ ] **Step 5: Verify interaction and regressions**
+
+Run: `npm run build && npm test && npx playwright test --project=chromium`
+
+Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
