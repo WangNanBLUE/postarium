@@ -117,3 +117,34 @@ Replace syntax kinds with two alternating binary tones using restrained cyan and
 Run: `npm run build && npm test && npx playwright test --project=chromium`
 
 Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
+
+### Task 5: Make Every Binary Stream Strictly Vertical
+
+**Files:**
+- Modify: `e2e/depth.spec.ts`
+- Modify: `src/components/DepthScene.astro`
+- Modify: `src/styles/depth-scene.css`
+
+- [ ] **Step 1: Tighten the binary contract**
+
+Assert every token matches `^[01]$`, every column contains forty-four tokens, and every computed column width is no more than 16px.
+
+- [ ] **Step 2: Verify RED**
+
+Run: `npx playwright test e2e/depth.spec.ts --project=chromium -g "binary waterfall"`
+
+Expected: FAIL because the current pool includes horizontal multi-bit groups.
+
+- [ ] **Step 3: Generate vertical bit sequences**
+
+Generate forty-four deterministic single-bit tokens per column. Set one alternating tone on each column and remove token-level binary group classes.
+
+- [ ] **Step 4: Enforce one-character geometry**
+
+Set stream width to `1ch`, center each bit, and retain the full-viewport downward animation, twenty desktop columns, ten mobile columns, and reduced-motion behavior.
+
+- [ ] **Step 5: Verify all behavior**
+
+Run: `npm run build && npm test && npx playwright test --project=chromium`
+
+Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
