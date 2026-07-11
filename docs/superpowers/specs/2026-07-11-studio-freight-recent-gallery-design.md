@@ -20,7 +20,9 @@ Randomization must not change element dimensions or create layout shift. The gri
 
 Hover and keyboard focus apply a restrained image scale and contrast change. While a tile is hovered or focused, the center heading changes from `最近更新` to that tile's article title. Moving directly to another tile replaces the heading with the new article title. Leaving the tiles or removing keyboard focus restores `最近更新`.
 
-The heading occupies stable dimensions so title changes never move the grid. The text uses a short opacity transition; reduced-motion users receive an immediate replacement. Every repeated tile carries an article-specific accessible name. Keyboard focus is visible, and touch targets use the full image cell.
+The gallery background changes to the active tile's article image at the same time. It uses `cover` sizing beneath a dark contrast veil, preserving title and archive-action legibility. Moving to another tile crossfades to its image. Leaving all tiles or removing keyboard focus restores the solid dark poster background.
+
+The heading occupies stable dimensions so title changes never move the grid. Text and background use short opacity transitions; reduced-motion users receive immediate replacements. Every repeated tile carries an article-specific accessible name. Keyboard focus is visible, and touch targets use the full image cell.
 
 Reduced-motion users receive no scaling or animated rearrangement. The gallery does not introduce scroll listeners, drag behavior, or additional runtime dependencies.
 
@@ -43,6 +45,7 @@ The gallery represents all eight current posts, with the newest posts receiving 
 - Each of the eight articles appears at least once among the tile links.
 - Reloading changes tile-to-cell assignment without changing the grid geometry.
 - Hover and keyboard focus show the active article title; leaving restores `最近更新`.
+- Hover and keyboard focus show the active article image behind the poster; leaving restores the dark background.
 - Mobile shows the sparse two-column version with no overflow or overlap.
 - Archive still renders all eight posts in chronological order.
 - Reduced motion disables gallery transitions.
