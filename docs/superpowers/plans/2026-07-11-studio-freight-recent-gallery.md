@@ -163,3 +163,29 @@ Give the heading a stable minimum block size and a short opacity transition. Dis
 Run: `npm run build && npm test && npx playwright test --project=chromium`
 
 Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
+
+### Task 6: Top-Left Archive Action
+
+**Files:**
+- Modify: `e2e/routes.spec.ts`
+- Modify: `src/components/RecentGallery.astro`
+
+- [ ] **Step 1: Write a failing placement test**
+
+Assert `[data-gallery-action]` contains `查看全部`, sits left of the centered `[data-recent-title]`, and has a top coordinate above the heading at desktop and mobile widths.
+
+- [ ] **Step 2: Verify RED**
+
+Run: `npx playwright test e2e/routes.spec.ts --project=chromium -g "gallery archive action"`
+
+Expected: FAIL because `[data-gallery-action]` does not exist.
+
+- [ ] **Step 3: Separate the action from the title block**
+
+Keep the heading in the central grid area and move `/posts` into an independently positioned top-left action container. Align it to the gallery content inset, keep it below the fixed navigation, and preserve a 44px minimum touch height.
+
+- [ ] **Step 4: Verify all behavior**
+
+Run: `npm run build && npm test && npx playwright test --project=chromium`
+
+Expected: build passes, at least 24 unit tests pass, and all browser tests pass.
