@@ -1,19 +1,20 @@
 ---
 import SearchDialog from './SearchDialog.astro';
+import { withBasePath, withoutBasePath } from '../lib/base-path';
 
 const navigation = [
   { href: '/', label: 'Home' },
   { href: '/posts', label: 'Archive' },
   { href: '/about', label: 'About' },
 ];
-const pathname = Astro.url.pathname;
+const pathname = withoutBasePath(Astro.url.pathname);
 const isCurrent = (href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 ---
 
 <header class="site-header">
   <div class="site-header__glass liquid-glass liquid-glass--strong" data-liquid-glass>
-    <a class="brand" href="/" aria-label="BLUE FIELD 首页">
+    <a class="brand" href={withBasePath('/')} aria-label="BLUE FIELD 首页">
       <span>BLUE</span><span class="brand__point" aria-hidden="true">•</span><span>FIELD</span>
     </a>
     <nav aria-label="主要导航">
@@ -21,7 +22,7 @@ const isCurrent = (href: string) =>
         {
           navigation.map((item) => (
             <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <a href={withBasePath(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>

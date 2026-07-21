@@ -1,4 +1,4 @@
-for (const image of document.querySelectorAll<HTMLImageElement>('img[src^="/images/"]')) {
+for (const image of document.querySelectorAll<HTMLImageElement>('img[src*="/images/"]')) {
   const container = image.closest<HTMLElement>(
     '[data-plane-index], [data-gallery-tile], .post-feed__media, .article-hero',
   );

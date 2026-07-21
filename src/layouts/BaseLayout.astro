@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
+import { withBasePath, withoutBasePath } from '../lib/base-path';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -21,8 +22,11 @@ const {
 } = Astro.props;
 const documentTitle = title === siteName ? siteName : `${title} | ${siteName}`;
 const baseUrl = Astro.site ?? Astro.url;
-const canonicalUrl = new URL(canonical, baseUrl);
-const imageUrl = image ? new URL(image, baseUrl) : undefined;
+const canonicalUrl = new URL(withBasePath(canonical), baseUrl);
+const imageUrl = image ? new URL(withBasePath(image), baseUrl) : undefined;
+const faviconUrl = withBasePath('/favicon.png');
+const routePath = withoutBasePath(Astro.url.pathname);
+const backgroundImage = `url(${JSON.stringify(withBasePath('/images/before-the-light.webp'))})`;
 ---
 
 <!doctype html>
@@ -34,7 +38,7 @@ const imageUrl = image ? new URL(image, baseUrl) : undefined;
     <meta name="theme-color" content="oklch(0.08 0 0)" />
     <title>{documentTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href={faviconUrl} />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="zh_CN" />
@@ -45,7 +49,7 @@ const imageUrl = image ? new URL(image, baseUrl) : undefined;
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     <slot name="head" />
   </head>
-  <body class:list={['liquid-environment', { 'is-home': Astro.url.pathname === '/' }]}>
+  <body class:list={['liquid-environment', { 'is-home': routePath === '/' }]} style={`--site-background-image:${backgroundImage}`}>
     <a class="skip-link" href="#main-content">跳到正文</a>
     <SiteHeader />
     <main id="main-content" tabindex="-1">

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import PostFeed from '../../components/PostFeed.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sortArchive } from '../../lib/posts';
+import { withBasePath } from '../../lib/base-path';
 
 const entries = await getCollection('posts');
 const posts = entries.map((entry) => ({ slug: entry.id, ...entry.data }));
@@ -21,7 +22,7 @@ const archivePosts = sortArchive(posts);
     </header>
     <form
       class="archive__controls liquid-glass liquid-glass--strong"
-      action="/posts"
+      action={withBasePath('/posts')}
       method="get"
       data-archive-controls
       data-liquid-glass

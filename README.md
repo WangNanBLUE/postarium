@@ -72,7 +72,7 @@ featuredOrder: 1
 npm run build
 ```
 
-构建结果位于 `dist/`。正式部署前，请把 `astro.config.mjs` 中的 `site` 从示例地址改成真实域名。
+构建结果位于 `dist/`。推送到 `main` 后，GitHub Actions 会自动构建并发布到 <https://wangnanblue.github.io/postarium/>。本地构建保持根路径，GitHub Pages 构建会自动使用 `/postarium/` 基础路径。
 
 ## 验证
 
@@ -146,7 +146,7 @@ Build the static site after changing content:
 npm run build
 ```
 
-The generated site is written to `dist/`. Before production deployment, replace the placeholder `site` value in `astro.config.mjs` with the public URL.
+The generated site is written to `dist/`. A push to `main` triggers GitHub Actions and publishes the site to <https://wangnanblue.github.io/postarium/>. Local builds stay at the root path, while GitHub Pages builds automatically use `/postarium/` as their base path.
 
 ## Verification
 

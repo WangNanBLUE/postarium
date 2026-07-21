@@ -1,5 +1,6 @@
 ---
 import type { PostType } from '../lib/posts';
+import { withBasePath } from '../lib/base-path';
 
 interface FeedPost {
   slug: string;
@@ -45,10 +46,10 @@ const formatDate = (date: string) =>
         data-post-date={post.date}
       >
         <article>
-          <a class="post-feed__link" href={`/posts/${post.slug}`}>
+          <a class="post-feed__link" href={withBasePath(`/posts/${post.slug}`)}>
             <div class="post-feed__media liquid-rim" data-liquid-rim>
               <img
-                src={post.image}
+                src={withBasePath(post.image)}
                 alt={post.imageAlt}
                 width="1600"
                 height="1000"

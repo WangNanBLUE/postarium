@@ -1,6 +1,7 @@
 ---
 import type { PostType } from '../lib/posts';
 import BaseLayout from './BaseLayout.astro';
+import { withBasePath } from '../lib/base-path';
 import '../styles/article.css';
 
 interface Props {
@@ -40,7 +41,7 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
     <meta property="article:published_time" content={`${date}T00:00:00Z`} />
   </Fragment>
   <article class="article-shell">
-    <a class="article-back liquid-glass" href="/posts" data-liquid-glass>返回所有内容</a>
+    <a class="article-back liquid-glass" href={withBasePath('/posts')} data-liquid-glass>返回所有内容</a>
     <header class="article-header">
       <div class="article-meta liquid-glass" data-liquid-glass>
         <span class="article-kind">{typeLabels[type]}</span>
@@ -53,13 +54,13 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
       <p class="article-description">{description}</p>
     </header>
     <div class="article-media liquid-rim" data-liquid-rim>
-      <img src={image} alt={imageAlt} width="1600" height="1000" fetchpriority="high" />
+      <img src={withBasePath(image)} alt={imageAlt} width="1600" height="1000" fetchpriority="high" />
     </div>
     <div class="article-body">
       <slot />
     </div>
     <footer class="article-footer">
-      <a class="text-link" href="/posts">继续浏览所有内容</a>
+      <a class="text-link" href={withBasePath('/posts')}>继续浏览所有内容</a>
     </footer>
   </article>
 </BaseLayout>

@@ -6,4 +6,10 @@
 @media(max-width:680px){.admin-shell{width:calc(100% - 1rem);padding:.5rem 0}.admin-header{grid-template-columns:1fr auto;min-height:4rem}.admin-header__context{display:none}.admin-actions .button{min-width:2.75rem;padding:0 .65rem}.admin-workspace{display:block;min-height:calc(100vh - 5rem)}.admin-nav{display:flex;overflow:auto;padding:.5rem;border-right:0;border-bottom:1px solid var(--color-edge)}.admin-nav__label,.api-state{display:none}.nav-item{width:auto;min-width:max-content;min-height:2.75rem}.post-workbench{padding:1.1rem}.list-tools{align-items:stretch;flex-direction:column}.segments{width:100%;justify-content:space-between}.segments button{flex:1}.post-row{grid-template-columns:2rem minmax(0,1fr);padding:.6rem 0}.pin-badge{grid-column:2}.editor-form{padding:1.1rem}.field-grid{grid-template-columns:1fr}.image-control{align-items:stretch;flex-direction:column}.button,.icon-command{min-height:2.75rem}.media-grid{grid-template-columns:repeat(2,1fr)}}
 
 @media(prefers-reduced-transparency:reduce){body{background:#071014}.glass{background:var(--color-glass-solid);backdrop-filter:none}}
+
+body {
+  background-image:
+    linear-gradient(180deg, oklch(0.04 0.01 225 / 0.78), oklch(0.025 0.006 225 / 0.96)),
+    var(--admin-background-image);
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important}}

@@ -1,4 +1,6 @@
 ---
+import { withBasePath } from '../lib/base-path';
+
 interface GalleryPost {
   slug: string;
   title: string;
@@ -41,14 +43,14 @@ const tiles = cells.map(([row, column], index) => ({
     <h2 id="recent-title" data-recent-title>最近更新</h2>
   </header>
   <div class="recent-gallery__action" data-gallery-action>
-    <a href="/posts">查看全部</a>
+    <a href={withBasePath('/posts')}>查看全部</a>
   </div>
 
   {
     tiles.map(({ post, row, column, crop }, index) => (
       <a
         class="recent-gallery__tile"
-        href={`/posts/${post.slug}`}
+        href={withBasePath(`/posts/${post.slug}`)}
         aria-label={`阅读《${post.title}》`}
         data-gallery-tile
         data-cell={index + 1}
@@ -57,7 +59,7 @@ const tiles = cells.map(([row, column], index) => ({
         style={`--tile-row:${row};--tile-column:${column};--tile-crop:${crop}`}
       >
         <img
-          src={post.image}
+          src={withBasePath(post.image)}
           alt={post.imageAlt}
           width="1600"
           height="1000"

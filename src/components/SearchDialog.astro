@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { withBasePath } from '../lib/base-path';
 
 const entries = await getCollection('posts');
 const searchIndex = entries.map((entry) => ({
@@ -7,7 +8,7 @@ const searchIndex = entries.map((entry) => ({
   description: entry.data.description,
   type: entry.data.type,
   date: entry.data.date,
-  url: `/posts/${entry.id}`,
+  url: withBasePath(`/posts/${entry.id}`),
 }));
 ---
 
@@ -49,7 +50,7 @@ const searchIndex = entries.map((entry) => ({
       <ol class="search__results" data-search-results></ol>
 
       <footer class="search__actions">
-        <a href="/posts">浏览全部内容</a>
+        <a href={withBasePath('/posts')}>浏览全部内容</a>
         <button type="button" data-search-clear hidden>清空</button>
         <button type="button" data-search-close aria-label="关闭搜索">关闭</button>
       </footer>

@@ -1,5 +1,10 @@
 ---
 import '../styles/admin.css';
+import { withBasePath } from '../lib/base-path';
+
+const homeUrl = withBasePath('/');
+const faviconUrl = withBasePath('/favicon.png');
+const previewImage = withBasePath('/images/before-the-light.webp');
 ---
 
 <!doctype html>
@@ -9,13 +14,13 @@ import '../styles/admin.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href={faviconUrl} />
     <title>博客管理 | BLUE•FIELD</title>
   </head>
-  <body>
+  <body style={`--admin-background-image:url(${JSON.stringify(previewImage)})`}>
     <main class="admin-shell">
       <header class="admin-header glass">
-        <a class="admin-brand" href="/">BLUE<span>•</span>FIELD</a>
+        <a class="admin-brand" href={homeUrl}>BLUE<span>•</span>FIELD</a>
         <div class="admin-header__context"><b>内容管理</b><span data-context>文章工作台</span></div>
         <div class="admin-actions">
           <button class="button button--danger" type="button" data-delete hidden>删除</button>
@@ -30,7 +35,7 @@ import '../styles/admin.css';
           <button class="nav-item is-active" type="button" data-view="all">全部文章 <span data-count>0</span></button>
           <button class="nav-item" type="button" data-view="pinned">球面置顶 <span data-pinned-count>0</span></button>
           <button class="nav-item" type="button" data-open-media>媒体库</button>
-          <a class="nav-item" href="/">返回前台 ↗</a>
+          <a class="nav-item" href={homeUrl}>返回前台 ↗</a>
           <div class="api-state"><i></i><span data-api-state>正在连接内容服务</span></div>
         </nav>
 
@@ -70,7 +75,7 @@ import '../styles/admin.css';
           <aside class="article-preview" data-preview>
             <span class="eyebrow">LIVE PREVIEW</span>
             <div class="preview-meta"><span data-preview-date></span><span data-preview-type></span></div>
-            <img data-preview-image src="/images/before-the-light.webp" alt="" />
+            <img data-preview-image src={previewImage} alt="" />
             <h2 data-preview-title>未命名文章</h2>
             <div class="preview-body" data-preview-body></div>
           </aside>

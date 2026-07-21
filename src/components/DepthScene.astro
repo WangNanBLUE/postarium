@@ -1,5 +1,6 @@
 ---
 import type { PostType } from '../lib/posts';
+import { withBasePath } from '../lib/base-path';
 import '../styles/depth-scene.css';
 
 interface ScenePost {
@@ -90,7 +91,7 @@ const streamColumns = Array.from({ length: 36 }, (_, columnIndex) => ({
             >
               <img
                 class="depth-plane__image"
-                src={post.image}
+                src={withBasePath(post.image)}
                 alt={post.imageAlt}
                 width="1600"
                 height="1000"
@@ -108,7 +109,7 @@ const streamColumns = Array.from({ length: 36 }, (_, columnIndex) => ({
                 <p>{post.description}</p>
                 <a
                   class="depth-plane__link"
-                  href={`/posts/${post.slug}`}
+                  href={withBasePath(`/posts/${post.slug}`)}
                   aria-label={`阅读《${post.title}》`}
                 >
                   阅读文章 <span aria-hidden="true">↗</span>
