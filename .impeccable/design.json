@@ -16,6 +16,12 @@
         "canonical": "oklch(0.135 0.012 225)",
         "tonalRamp": ["oklch(0.13 0.012 225)", "oklch(0.22 0.012 225)", "oklch(0.34 0.012 225)", "oklch(0.46 0.012 225)", "oklch(0.58 0.012 225)", "oklch(0.7 0.012 225)", "oklch(0.83 0.01 225)", "oklch(0.95 0.006 225)"]
       },
+      "liquid-surface": {
+        "role": "neutral",
+        "displayName": "Liquid Surface",
+        "canonical": "oklch(0.20 0.022 225 / 0.46)",
+        "tonalRamp": ["oklch(0.16 0.016 225 / 0.92)", "oklch(0.20 0.022 225 / 0.62)", "oklch(0.20 0.022 225 / 0.46)", "oklch(0.28 0.026 225 / 0.34)"]
+      },
       "signal-cyan": {
         "role": "primary",
         "displayName": "Signal Cyan",
@@ -38,7 +44,9 @@
       { "name": "image-legibility", "value": "0 2px 8px oklch(0.02 0 0 / 0.55)", "purpose": "Copy directly over photography only." }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Camera settling and responsive state changes." },
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Sphere focus and responsive state changes." },
+      { "name": "depth-damping", "value": "lambda 9", "purpose": "Frame-rate-independent sphere and spatial-plane convergence." },
+      { "name": "sphere-auto-rotation", "value": "0.10rad/s", "purpose": "Slow Y-axis ambient rotation that pauses during direct interaction and focus." },
       { "name": "duration-fast", "value": "180ms", "purpose": "Hover and focus feedback." },
       { "name": "duration-medium", "value": "420ms", "purpose": "Image and content transitions." }
     ],
@@ -51,9 +59,9 @@
       "name": "Glass Navigation",
       "kind": "nav",
       "refersTo": "glass-navigation",
-      "description": "The single liquid surface used for primary site navigation.",
+      "description": "The persistent liquid chrome used for primary site navigation.",
       "html": "<nav class=\"ds-glass-nav\"><a href=\"#\">BLUE FIELD</a><a aria-current=\"page\" href=\"#\">Archive</a></nav>",
-      "css": ".ds-glass-nav { display:flex; min-height:68px; align-items:center; justify-content:space-between; gap:24px; padding:8px 10px 8px 16px; border:1px solid var(--color-edge); border-radius:12px; background:var(--color-glass); color:var(--color-text); backdrop-filter:blur(18px) saturate(125%); } .ds-glass-nav a { color:inherit; text-decoration:none; } .ds-glass-nav a[aria-current=page] { color:var(--color-primary); } .ds-glass-nav a:focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }"
+      "css": ".ds-glass-nav { display:flex; min-height:68px; align-items:center; justify-content:space-between; gap:24px; padding:8px 10px 8px 16px; border:1px solid var(--color-glass-edge); border-radius:12px; background:var(--color-glass-strong); color:var(--color-text); box-shadow:inset 0 1px 0 var(--color-glass-highlight); backdrop-filter:blur(38px) saturate(175%); } .ds-glass-nav a { color:inherit; text-decoration:none; } .ds-glass-nav a[aria-current=page] { color:var(--color-primary); } .ds-glass-nav a:focus-visible { outline:2px solid var(--color-primary); outline-offset:4px; }"
     },
     {
       "name": "Text Command",
@@ -81,8 +89,8 @@
   ],
   "narrative": {
     "northStar": "内容深场",
-    "overview": "BLUE FIELD behaves like a dark viewing room with several clear depths. Content is understood first and spatial hierarchy is felt second. The system rejects generic SaaS layouts, decorative glass, and motion that obscures reading order.",
-    "keyCharacteristics": ["Full-bleed imagery with readable hierarchy", "Near-black tonal surfaces and one cyan signal", "Coral reserved for content type", "Native system typography", "Liquid glass reserved for controls"],
+    "overview": "BLUE FIELD behaves like a dark viewing room with several clear depths. Content is understood first and spatial hierarchy is felt second. Liquid glass acts as shared system chrome across routes while feed entries and prose stay matte.",
+    "keyCharacteristics": ["Full-bleed imagery with readable hierarchy", "Near-black tonal surfaces and one cyan signal", "Coral reserved for content type", "Native system typography", "Liquid glass shared across structural chrome"],
     "rules": [
       { "name": "The Two-Signal Rule", "body": "Cyan communicates action and focus. Coral communicates content type. Never swap their jobs.", "section": "colors" },
       { "name": "The Theme Lock Rule", "body": "Every route stays dark. Do not insert a light paper section between dark surfaces.", "section": "colors" },

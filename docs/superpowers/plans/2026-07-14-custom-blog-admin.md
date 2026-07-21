@@ -34,7 +34,7 @@
 - [ ] Install `yaml`, `marked`, and `dompurify`; remove `decap-server`.
 - [ ] Export pure helpers `normalizeSlug`, `parsePostFile`, `serializePost`, `validatePost`, and `resolveInside` from the server module.
 - [ ] Parse only the first YAML frontmatter block, preserve the Markdown body, and normalize dates to `YYYY-MM-DD`.
-- [ ] Validate required strings, allowed type values, `/images/<basename>` paths, optional integer `featuredOrder` from 1 through 8, and safe lowercase slugs matching `[a-z0-9]+(?:-[a-z0-9]+)*`.
+- [ ] Validate required strings, allowed type values, `/images/<basename>` paths, optional integer `featuredOrder` from 1 through 32, and safe lowercase slugs matching `[a-z0-9]+(?:-[a-z0-9]+)*`.
 - [ ] Implement JSON responses and `GET /api/health`, binding only to `127.0.0.1:8081`.
 - [ ] Verify with `node scripts/admin-content-server.mjs` and `curl http://127.0.0.1:8081/api/health`; expect `{"ok":true}`.
 

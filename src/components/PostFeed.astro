@@ -14,10 +14,9 @@ interface FeedPost {
 interface Props {
   posts: FeedPost[];
   headingLevel?: 2 | 3;
-  variant?: 'home' | 'archive';
 }
 
-const { posts, headingLevel = 2, variant = 'archive' } = Astro.props;
+const { posts, headingLevel = 2 } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const typeLabels: Record<PostType, string> = {
   essay: '文章',
@@ -33,12 +32,12 @@ const formatDate = (date: string) =>
   }).format(new Date(`${date}T00:00:00Z`));
 ---
 
-<ol class:list={['post-feed', `post-feed--${variant}`]} data-archive-list={variant === 'archive' ? '' : undefined}>
+<ol class="post-feed" data-archive-list>
   {
     posts.map((post) => (
       <li
         class="post-feed__item"
-        data-post-entry={variant === 'archive' ? '' : undefined}
+        data-post-entry
         data-post-slug={post.slug}
         data-post-title={post.title}
         data-post-description={post.description}
@@ -47,7 +46,7 @@ const formatDate = (date: string) =>
       >
         <article>
           <a class="post-feed__link" href={`/posts/${post.slug}`}>
-            <div class="post-feed__media">
+            <div class="post-feed__media liquid-rim" data-liquid-rim>
               <img
                 src={post.image}
                 alt={post.imageAlt}
@@ -214,6 +213,7 @@ const formatDate = (date: string) =>
     .post-feed p {
       font-size: 0.95rem;
     }
+
   }
 
   @media (prefers-reduced-motion: reduce) {

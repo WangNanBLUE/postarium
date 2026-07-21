@@ -23,7 +23,12 @@ const searchIndex = entries.map((entry) => ({
     <span aria-hidden="true">⌕</span>
   </button>
 
-  <dialog class="search__dialog" aria-labelledby="search-title" data-search-dialog>
+  <dialog
+    class="search__dialog liquid-glass liquid-glass--strong"
+    aria-labelledby="search-title"
+    data-search-dialog
+    data-liquid-glass
+  >
     <div class="search__surface">
       <header class="search__header">
         <h2 id="search-title">搜索内容</h2>
@@ -76,7 +81,8 @@ const searchIndex = entries.map((entry) => ({
     place-items: center;
     transition:
       background-color var(--duration-fast) var(--ease-out-expo),
-      color var(--duration-fast) var(--ease-out-expo);
+      color var(--duration-fast) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
   }
 
   .search__trigger[hidden] {
@@ -93,16 +99,14 @@ const searchIndex = entries.map((entry) => ({
     max-height: min(42rem, calc(100dvh - 2rem));
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--color-edge-strong);
     border-radius: var(--radius-card);
-    background: var(--color-glass);
     color: var(--color-text);
-    backdrop-filter: blur(24px) saturate(135%);
-    -webkit-backdrop-filter: blur(24px) saturate(135%);
   }
 
   .search__dialog::backdrop {
-    background: oklch(0.02 0 0 / 0.78);
+    background: oklch(0.02 0 0 / 0.54);
+    backdrop-filter: blur(5px) saturate(115%);
+    -webkit-backdrop-filter: blur(5px) saturate(115%);
   }
 
   .search__surface {
@@ -127,8 +131,13 @@ const searchIndex = entries.map((entry) => ({
     padding: 0.7rem 0.85rem;
     border: 1px solid var(--color-edge);
     border-radius: var(--radius-input);
-    background: var(--color-surface-raised);
+    background:
+      linear-gradient(180deg, oklch(0.96 0.012 225 / 0.06), transparent 46%),
+      var(--color-glass-control);
     color: var(--color-text);
+    box-shadow:
+      inset 0 1px 0 oklch(0.98 0.008 225 / 0.1),
+      inset 0 -1px 0 oklch(0.02 0.004 225 / 0.26);
   }
 
   .search__field input::placeholder {
@@ -194,7 +203,9 @@ const searchIndex = entries.map((entry) => ({
     padding-inline: 0.8rem;
     border: 1px solid var(--color-edge);
     border-radius: var(--radius-input);
-    background: var(--color-surface-raised);
+    background:
+      linear-gradient(180deg, oklch(0.96 0.012 225 / 0.07), transparent 48%),
+      var(--color-glass-control);
     color: var(--color-text-soft);
     cursor: pointer;
     font-size: 0.8rem;
@@ -216,6 +227,11 @@ const searchIndex = entries.map((entry) => ({
     color: var(--color-primary);
   }
 
+  .search__actions button:active,
+  .search__trigger:active {
+    transform: scale(0.97);
+  }
+
   @media (max-width: 767px) {
     .search__dialog {
       width: calc(100% - 1rem);
@@ -232,11 +248,4 @@ const searchIndex = entries.map((entry) => ({
     }
   }
 
-  @media (prefers-reduced-transparency: reduce) {
-    .search__dialog {
-      background: var(--color-surface);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-  }
 </style>

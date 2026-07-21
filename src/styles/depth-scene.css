@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: clamp(36rem, calc(100svh - var(--header-height) - 3rem), 50rem);
-  min-height: 36rem;
+  height: clamp(40rem, calc(100svh - 1rem), 54rem);
+  min-height: 40rem;
   overflow: hidden;
   background: oklch(0.065 0.008 225);
   contain: layout paint;
@@ -11,6 +11,7 @@
 
 .depth-scene__stage,
 .depth-scene__fallback,
+.depth-scene__stream,
 .depth-scene__webgl,
 .depth-scene__css3d {
   position: absolute;
@@ -23,9 +24,65 @@
   overflow: hidden;
 }
 
+.depth-scene__webgl {
+  z-index: 0;
+}
+
+.depth-scene__stream {
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 82%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 82%, transparent 98%);
+}
+
+.depth-scene__stream::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, oklch(0.065 0.008 225 / 0.82), transparent 16% 84%, oklch(0.065 0.008 225 / 0.82)),
+    linear-gradient(180deg, oklch(0.065 0.008 225 / 0.3), transparent 24% 72%, oklch(0.065 0.008 225 / 0.72));
+  content: '';
+}
+
+.depth-stream__column {
+  position: absolute;
+  top: -10%;
+  left: var(--stream-x);
+  display: block;
+  width: 1ch;
+  color: var(--color-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 560;
+  line-height: 1.45;
+  opacity: var(--stream-opacity);
+  text-shadow: 0 0 0.75rem oklch(0.78 0.13 205 / 0.76);
+  white-space: pre;
+  will-change: transform;
+  animation: character-fall var(--stream-duration) linear var(--stream-delay) infinite;
+}
+
+.depth-scene__fallback,
+.depth-scene__css3d {
+  z-index: 3;
+}
+
 .depth-scene__fallback {
   perspective: 80rem;
   perspective-origin: 52% 46%;
+}
+
+@keyframes character-fall {
+  from {
+    transform: translate3d(0, -110%, 0);
+  }
+
+  to {
+    transform: translate3d(0, calc(100svh + 110%), 0);
+  }
 }
 
 .depth-plane {
@@ -75,9 +132,9 @@
 }
 
 .depth-plane__image {
-  z-index: -2;
+  z-index: 0;
   object-fit: cover;
-  filter: saturate(0.72) brightness(0.62);
+  filter: saturate(0.82) brightness(0.74);
 }
 
 .depth-plane[data-image-state='fallback'] .depth-plane__image {
@@ -85,17 +142,22 @@
 }
 
 .depth-plane__shade {
-  z-index: -1;
-  background: oklch(0.035 0.008 225 / 0.52);
+  z-index: 1;
+  background: oklch(0.035 0.008 225 / 0.4);
   pointer-events: none;
 }
 
 .depth-plane__copy {
+  --plane-copy-inset: clamp(1.25rem, 5%, 2.5rem);
   position: absolute;
-  right: clamp(1.25rem, 5%, 2.5rem);
+  z-index: 2;
+  right: auto;
   bottom: clamp(1.25rem, 7%, 2.5rem);
-  left: clamp(1.25rem, 5%, 2.5rem);
+  left: var(--plane-copy-inset);
+  width: min(34rem, calc(100% - 2 * var(--plane-copy-inset)));
   max-width: 34rem;
+  padding: clamp(0.9rem, 2.5%, 1.25rem);
+  border-radius: 10px;
 }
 
 .depth-plane__meta {
@@ -125,8 +187,16 @@
   margin: 0.8rem 0 0;
   color: var(--color-text-soft);
   font-size: 0.94rem;
-  line-height: 1.6;
+  line-height: 1.45;
   text-shadow: 0 1px 6px oklch(0.02 0 0 / 0.8);
+}
+
+.depth-stream__column[data-column-tone='cyan'] {
+  color: oklch(0.82 0.11 205);
+}
+
+.depth-stream__column[data-column-tone='green'] {
+  color: oklch(0.8 0.1 155);
 }
 
 .depth-plane__link {
@@ -143,7 +213,13 @@
 }
 
 .depth-scene.is-enhanced {
-  cursor: default;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.depth-scene.is-dragging {
+  cursor: grabbing;
 }
 
 .is-enhanced .depth-scene__fallback {
@@ -161,11 +237,12 @@
     border-color var(--duration-fast) var(--ease-out-expo),
     opacity var(--duration-medium) var(--ease-out-expo);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .is-enhanced .depth-plane[data-active='true'] {
   border-color: var(--color-edge-strong);
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .is-enhanced .depth-plane[data-active='true'] .depth-plane__link {
@@ -183,7 +260,8 @@
 }
 
 .depth-scene__webgl,
-.depth-scene__css3d {
+.depth-scene__css3d,
+.depth-scene__css3d > div {
   pointer-events: none;
 }
 
@@ -196,57 +274,32 @@
   pointer-events: auto;
 }
 
-.depth-scene__controls {
+.depth-scene__backdrop {
   position: absolute;
-  right: var(--page-gutter);
-  bottom: var(--space-5);
-  z-index: 6;
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-edge);
-  border-radius: var(--radius-card);
-  background: var(--color-glass);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: inset 0 1px 0 oklch(0.96 0.006 225 / 0.12);
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: oklch(0.025 0.006 225 / 0.34);
+  cursor: zoom-out;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
-.depth-scene__controls[hidden] {
+.depth-scene__backdrop[hidden] {
   display: none;
 }
 
-.depth-scene__controls button {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-input);
-  background: oklch(0.28 0.015 225 / 0.72);
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 1.2rem;
-  line-height: 1;
-  place-items: center;
-  transition:
-    color var(--duration-fast) var(--ease-out-expo),
-    border-color var(--duration-fast) var(--ease-out-expo),
-    transform var(--duration-fast) var(--ease-out-expo);
-}
-
-.depth-scene__controls button:hover {
-  border-color: var(--color-edge-strong);
-  color: var(--color-primary);
-}
-
-.depth-scene__controls button:active {
-  transform: translateY(1px);
+.is-enhanced .depth-plane[data-layout-role='ring'] .depth-plane__copy {
+  transform: scale(1.5);
+  transform-origin: bottom left;
 }
 
 @media (max-width: 767px) {
   .depth-scene {
-    height: clamp(36rem, calc(100svh - var(--header-height) - 2.5rem), 44rem);
+    height: clamp(39rem, calc(100svh - 0.5rem), 48rem);
   }
 
   .depth-plane {
@@ -281,27 +334,66 @@
     height: 15rem;
   }
 
-  .depth-plane__link {
-    min-height: 3.75rem;
+  .is-enhanced .depth-plane[data-layout-role='ring'] .depth-plane__copy {
+    transform: scale(1.8);
   }
 
-  .depth-scene__controls {
-    right: 1rem;
+  .is-enhanced .depth-plane[data-layout-role='sphere'] .depth-plane__copy,
+  .is-enhanced .depth-plane[data-layout-role='ring'] .depth-plane__copy {
+    --plane-copy-inset: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.65rem;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='sphere'] .depth-plane__meta,
+  .is-enhanced .depth-plane[data-layout-role='ring'] .depth-plane__meta,
+  .is-enhanced .depth-plane[data-layout-role='sphere'] .depth-plane__link,
+  .is-enhanced .depth-plane[data-layout-role='ring'] .depth-plane__link {
+    display: none;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='sphere'] h1,
+  .is-enhanced .depth-plane[data-layout-role='sphere'] h2,
+  .is-enhanced .depth-plane[data-layout-role='ring'] h1,
+  .is-enhanced .depth-plane[data-layout-role='ring'] h2 {
+    max-width: 9ch;
+    font-size: 2rem;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='selected'] .depth-plane__copy {
+    --plane-copy-inset: 1rem;
     bottom: 1rem;
+    padding: 0.75rem;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='selected'] .depth-plane__meta {
+    display: none;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='selected'] h1,
+  .is-enhanced .depth-plane[data-layout-role='selected'] h2 {
+    max-width: 10ch;
+    font-size: 2.1rem;
+  }
+
+  .is-enhanced .depth-plane[data-layout-role='selected'] .depth-plane__link {
+    min-height: 3.5rem;
+    margin-top: 0.35rem;
+  }
+
+  .depth-stream__column:nth-child(even) {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-enhanced .depth-plane,
-  .depth-scene__controls button {
+  .is-enhanced .depth-plane {
     transition: none;
   }
-}
 
-@media (prefers-reduced-transparency: reduce) {
-  .depth-scene__controls {
-    background: var(--color-surface-raised);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  .depth-stream__column {
+    animation: none;
+    transform: translate3d(0, 42%, 0);
+    will-change: auto;
   }
 }

@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "admin": "node scripts/admin-content-server.mjs",
+    "dev:admin": "concurrently -k -n BLOG,API -c cyan,green \"astro dev --host 127.0.0.1 --port 4322\" \"node scripts/admin-content-server.mjs\"",
     "build": "astro check && astro build",
     "check": "astro check",
     "test": "vitest run",
@@ -11,12 +13,16 @@
   },
   "dependencies": {
     "astro": "7.0.7",
-    "three": "0.185.1"
+    "dompurify": "^3.4.12",
+    "marked": "^18.0.6",
+    "three": "0.185.1",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.9",
     "@playwright/test": "1.61.1",
     "@types/three": "0.185.1",
+    "concurrently": "^10.0.3",
     "typescript": "6.0.3",
     "vitest": "4.1.10"
   }

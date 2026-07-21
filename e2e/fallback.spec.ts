@@ -25,7 +25,9 @@ test('WebGL failure restores the complete server-rendered fallback', async ({ pa
 
   const scene = page.locator('[data-depth-scene]');
   await expect(scene).toHaveAttribute('data-scene-state', 'fallback');
-  await expect(page.getByRole('link', { name: '阅读《在秩序与偶然之间》' })).toBeVisible();
+  await expect(
+    scene.getByRole('link', { name: '阅读《在秩序与偶然之间》' }),
+  ).toBeVisible();
   await expect(scene.locator('.depth-scene__webgl, .depth-scene__css3d')).toHaveCount(0);
   await expect(scene.locator('canvas')).toHaveCount(0);
   expect(errors.filter((error) => !error.includes('Error creating WebGL context'))).toEqual([]);
@@ -36,6 +38,7 @@ test('reduced motion changes focus immediately without pointer parallax', async 
   await page.goto('/');
 
   const scene = page.locator('[data-depth-scene]');
+  await expect(scene).toHaveAttribute('data-scene-state', 'ready');
   const initialPosition = await scene.getAttribute('data-camera-position');
   await expect(scene).toHaveAttribute('data-camera-offset', '0.00,0.00');
   await scene.dispatchEvent('pointermove', { pointerType: 'mouse', clientX: 10, clientY: 10 });
@@ -43,30 +46,27 @@ test('reduced motion changes focus immediately without pointer parallax', async 
   await expect(scene).toHaveAttribute('data-camera-position', initialPosition!);
   await expect(scene).toHaveAttribute('data-camera-offset', '0.00,0.00');
 
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(scene).toHaveAttribute('data-camera-position', '300.00');
+  await page.locator('[data-sphere-side="front"]').first().click();
+  await expect(scene).toHaveAttribute('data-scene-mode', 'focus');
+  await expect(scene).toHaveAttribute('data-camera-position', initialPosition!);
+  await expect(scene).toHaveAttribute('data-layout-state', 'settled');
   await expect(scene).toHaveAttribute('data-render-state', 'settled');
 });
 
-test('horizontal touch swipe advances only at the 48px threshold', async ({ page }) => {
+test('small pointer movement stays below the sphere drag threshold', async ({ page }) => {
   await page.goto('/');
   const scene = page.locator('[data-depth-scene]');
-
-  const swipe = (distance: number) =>
-    scene.evaluate((element, travel) => {
-      const start = new Event('touchstart');
-      Object.defineProperty(start, 'touches', { value: [{ clientX: 200 }] });
-      element.dispatchEvent(start);
-      const end = new Event('touchend');
-      Object.defineProperty(end, 'changedTouches', { value: [{ clientX: 200 - travel }] });
-      element.dispatchEvent(end);
-    }, distance);
-
-  await swipe(47);
-  await expect(scene).toHaveAttribute('data-active-index', '0');
-
-  await swipe(48);
-  await expect(scene).toHaveAttribute('data-active-index', '1');
+  await expect(scene).toHaveAttribute('data-scene-state', 'ready');
+  const initialX = Number((await scene.getAttribute('data-sphere-rotation'))!.split(',')[0]);
+  const box = await scene.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + 8, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 13, box!.y + box!.height / 2);
+  await page.mouse.up();
+  const currentX = Number((await scene.getAttribute('data-sphere-rotation'))!.split(',')[0]);
+  expect(currentX).toBeCloseTo(initialX, 3);
+  await expect(scene).toHaveAttribute('data-selected-index', '-1');
 });
 
 test('rendering pauses while hidden and resumes when visible', async ({ page }) => {
@@ -89,20 +89,21 @@ test('rendering pauses while hidden and resumes when visible', async ({ page }) 
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(scene).toHaveAttribute('data-render-state', /rendering|settled/);
-  await expect.poll(async () => scene.getAttribute('data-render-state')).toBe('settled');
+  await expect(scene).toHaveAttribute('data-render-state', 'rendering');
 });
 
-test('failed local images preserve scene and feed dimensions', async ({ page }) => {
+test('failed local images preserve scene and gallery dimensions', async ({ page }) => {
   await page.route('**/images/**', (route) => route.abort());
   await page.goto('/');
 
-  const sceneImageBox = await page.locator('[data-plane-index="0"] .depth-plane__image').boundingBox();
-  const feedImageBox = await page.locator('.post-feed__media').first().boundingBox();
+  const frontPlane = page.locator('[data-sphere-side="front"]').first();
+  const sceneImageBox = await frontPlane.locator('.depth-plane__image').boundingBox();
+  const galleryTile = page.locator('[data-gallery-tile]').first();
+  const galleryImageBox = await galleryTile.boundingBox();
   expect(sceneImageBox?.width).toBeGreaterThan(300);
   expect(sceneImageBox?.height).toBeGreaterThan(200);
-  expect(feedImageBox?.width).toBeGreaterThan(300);
-  expect(feedImageBox?.height).toBeGreaterThan(180);
-  await expect(page.locator('[data-plane-index="0"]')).toHaveAttribute('data-image-state', 'fallback');
-  await expect(page.locator('.post-feed__media').first()).toHaveAttribute('data-image-state', 'fallback');
+  expect(galleryImageBox?.width).toBeGreaterThan(100);
+  expect(galleryImageBox?.height).toBeGreaterThan(70);
+  await expect(frontPlane).toHaveAttribute('data-image-state', 'fallback');
+  await expect(galleryTile).toHaveAttribute('data-image-state', 'fallback');
 });

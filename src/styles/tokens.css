@@ -17,7 +17,16 @@
   --color-coral: oklch(0.74 0.17 35);
   --color-edge: oklch(0.68 0.03 225 / 0.24);
   --color-edge-strong: oklch(0.79 0.145 210 / 0.5);
-  --color-glass: oklch(0.15 0.014 225 / 0.78);
+  --color-glass: oklch(0.2 0.022 225 / 0.46);
+  --color-glass-strong: oklch(0.22 0.024 225 / 0.62);
+  --color-glass-solid: oklch(0.16 0.016 225);
+  --color-glass-control: oklch(0.38 0.03 225 / 0.34);
+  --color-glass-edge: oklch(0.94 0.012 225 / 0.2);
+  --color-glass-highlight: oklch(0.98 0.008 225 / 0.14);
+  --color-glass-shadow: oklch(0.015 0.004 225 / 0.34);
+  --glass-blur: 28px;
+  --glass-blur-strong: 38px;
+  --glass-saturation: 175%;
   --color-overlay: oklch(0.025 0 0 / 0.36);
   --color-selection: oklch(0.79 0.145 210 / 0.32);
 

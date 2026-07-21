@@ -19,7 +19,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           BLUE•FIELD 把这些材料放在同一处。这里关心工具怎样保留人的判断，也关心一段路为何让人愿意慢下来。写作是重新看清关系的方法，不是给工作与生活划出新的边界。
         </p>
       </div>
-      <figure>
+      <figure class="about__figure liquid-rim" data-liquid-rim>
         <img
           src="/images/before-the-light.webp"
           alt="蓝色天光下映着岸边灯光的安静湖面"
@@ -27,7 +27,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           height="1000"
           loading="eager"
         />
-        <figcaption>清晨的湖面，也是这里持续记录的观察对象。</figcaption>
+        <figcaption class="liquid-glass" data-liquid-glass>
+          清晨的湖面，也是这里持续记录的观察对象。
+        </figcaption>
       </figure>
     </section>
 
@@ -83,7 +85,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   figure {
+    position: relative;
     margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
   }
 
   figure img {
@@ -94,8 +99,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   figcaption {
-    margin-top: var(--space-3);
-    color: var(--color-text-muted);
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--space-3));
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-input);
+    color: var(--color-text-soft);
     font-size: 0.76rem;
   }
 

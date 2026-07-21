@@ -45,7 +45,7 @@ const imageUrl = image ? new URL(image, baseUrl) : undefined;
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={['liquid-environment', { 'is-home': Astro.url.pathname === '/' }]}>
     <a class="skip-link" href="#main-content">跳到正文</a>
     <SiteHeader />
     <main id="main-content" tabindex="-1">

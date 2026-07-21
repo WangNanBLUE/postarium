@@ -11,7 +11,9 @@ colors:
   signal-cyan: "oklch(0.79 0.145 210)"
   coral-marker: "oklch(0.74 0.17 35)"
   quiet-edge: "oklch(0.68 0.03 225 / 0.24)"
-  liquid-surface: "oklch(0.15 0.014 225 / 0.78)"
+  liquid-surface: "oklch(0.20 0.022 225 / 0.46)"
+  liquid-surface-strong: "oklch(0.22 0.024 225 / 0.62)"
+  liquid-edge: "oklch(0.94 0.012 225 / 0.20)"
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Display, PingFang SC, sans-serif"
@@ -43,7 +45,7 @@ spacing:
   xl: "72px"
 components:
   glass-navigation:
-    backgroundColor: "{colors.liquid-surface}"
+    backgroundColor: "{colors.liquid-surface-strong}"
     textColor: "{colors.clear-ink}"
     rounded: "{rounded.card}"
     padding: "8px 10px 8px 16px"
@@ -78,7 +80,7 @@ The visual language rejects generic SaaS landing pages, decorative glassmorphism
 - Near-black tonal surfaces and one primary cyan signal.
 - Coral appears only as a content-type marker.
 - System typography for fast, native-feeling Chinese and Latin text.
-- Liquid glass reserved for navigation and compact controls.
+- Liquid glass forms shared system chrome across navigation, search, filters, spatial copy lenses, and compact reading commands.
 
 ## Colors
 
@@ -94,7 +96,7 @@ The palette resembles a dark projection room: neutral black depth, cool harbor s
 
 ### Neutral
 
-- **Deep Void:** Page and 3D corridor background.
+- **Deep Void:** Page and invisible 3D article-sphere background.
 - **Harbor Surface:** Static fallback planes and grouped content.
 - **Raised Surface:** Code and genuinely elevated reading elements.
 - **Clear Ink:** Headings and primary copy.
@@ -125,12 +127,14 @@ The palette resembles a dark projection room: neutral black depth, cool harbor s
 
 ## Elevation
 
-Depth is structural rather than shadow-led. Static pages use tonal layers, image overlap, and sparse borders. The 3D scene uses actual perspective, occlusion, scale reduction, and fog. Glass navigation receives blur and a refractive edge, but broad ambient card shadows are prohibited.
+Depth is structural rather than shadow-led. Static pages use tonal layers, image overlap, and sparse borders. The 3D scene uses actual perspective, occlusion, scale reduction, and fog. Liquid glass is a cross-route system material for persistent chrome and compact commands; broad ambient card shadows are prohibited.
 
 ### Shadow Vocabulary
 
 - **Image Legibility:** A local 0-8px dark text shadow may be used only when copy sits directly over photography.
 - **Glass Refraction:** Use a 1px edge and backdrop blur. Do not pair it with a wide decorative drop shadow.
+
+**The System Chrome Rule.** Glass appears where the reader navigates, filters, searches, focuses a spatial article, or issues a compact command. Feed entries and long-form prose remain matte and unboxed. Media may receive a refractive rim without becoming a glass container.
 
 **The Real Depth Rule.** If a surface needs to feel farther away, move it in the spatial hierarchy. Do not fake distance with a larger shadow.
 
@@ -153,7 +157,7 @@ Depth is structural rather than shadow-led. Static pages use tonal layers, image
 
 ### Navigation
 
-- **Style:** One-line liquid surface, maximum 80px high, with a compact wordmark and three primary routes.
+- **Style:** One-line liquid surface floating above route content, maximum 80px high, with a compact wordmark and three primary routes.
 - **State:** Current route uses a restrained cyan tint. Hover changes text color without movement.
 - **Mobile:** Keep the same information architecture and 44px targets; reduce internal padding rather than wrapping.
 
@@ -164,7 +168,8 @@ Depth is structural rather than shadow-led. Static pages use tonal layers, image
 
 ### Spatial Article Plane
 
-- **Style:** Semantic article markup enhanced into a 3D plane. Inactive planes focus on click; only the active plane exposes its reading link.
+- **Style:** Semantic article markup enhanced into a 3D plane. Each article keeps a deterministic spatial signature, giving inactive planes varied height, offset, depth, pitch, yaw, and roll while the active plane remains close to the reading center. A compact liquid information lens keeps copy readable over imagery.
+- **Motion:** Camera and plane transforms use frame-rate-independent damping. New input retargets the current in-flight positions rather than restarting or snapping; reduced-motion mode places every target immediately.
 - **Fallback:** The same markup remains a readable static composition without WebGL or JavaScript.
 
 ## Do's and Don'ts
@@ -177,6 +182,7 @@ Depth is structural rather than shadow-led. Static pages use tonal layers, image
 - **Do** use cyan for action and focus, and coral only for content type.
 - **Do** keep every core route usable before 3D enhancement.
 - **Do** provide reduced-motion and reduced-transparency behavior.
+- **Do** repeat the same refractive edge, directional highlight, and pressed control language on every route.
 
 ### Don't:
 

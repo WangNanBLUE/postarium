@@ -40,9 +40,9 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
     <meta property="article:published_time" content={`${date}T00:00:00Z`} />
   </Fragment>
   <article class="article-shell">
-    <a class="article-back" href="/posts">返回所有内容</a>
+    <a class="article-back liquid-glass" href="/posts" data-liquid-glass>返回所有内容</a>
     <header class="article-header">
-      <div class="article-meta">
+      <div class="article-meta liquid-glass" data-liquid-glass>
         <span class="article-kind">{typeLabels[type]}</span>
         <span aria-hidden="true">/</span>
         <time datetime={date}>{publishedDate}</time>
@@ -52,7 +52,7 @@ const publishedDate = new Intl.DateTimeFormat('zh-CN', {
       <h1 class="article-title">{title}</h1>
       <p class="article-description">{description}</p>
     </header>
-    <div class="article-media">
+    <div class="article-media liquid-rim" data-liquid-rim>
       <img src={image} alt={imageAlt} width="1600" height="1000" fetchpriority="high" />
     </div>
     <div class="article-body">

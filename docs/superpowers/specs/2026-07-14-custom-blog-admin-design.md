@@ -80,10 +80,10 @@ date: YYYY-MM-DD
 type: essay | project | moment
 image: /images/<filename>
 imageAlt: string
-featuredOrder: optional integer from 1 to 8
+featuredOrder: optional integer from 1 to 32
 ```
 
-The API rejects duplicate slugs, invalid dates, unsupported types, image paths outside `/images/`, and sphere orders outside 1 through 8. A duplicate `featuredOrder` is reported before saving so the user can resolve it deliberately.
+The API rejects duplicate slugs, invalid dates, unsupported types, image paths outside `/images/`, and sphere orders outside 1 through 32. A duplicate `featuredOrder` is reported before saving so the user can resolve it deliberately.
 
 ## Local Content API
 

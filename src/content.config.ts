@@ -11,7 +11,7 @@ const posts = defineCollection({
     type: z.enum(['essay', 'project', 'moment']),
     image: z.string().startsWith('/images/'),
     imageAlt: z.string().min(1),
-    featuredOrder: z.number().int().positive().optional(),
+    featuredOrder: z.number().int().min(1).max(32).optional(),
   }),
 });
 

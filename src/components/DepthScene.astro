@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { posts } = Astro.props;
-const scenePosts = posts.slice(0, 4);
+const scenePosts = posts.slice(0, 32);
 const typeLabels: Record<PostType, string> = {
   essay: '文章',
   project: '项目',
@@ -30,6 +30,17 @@ const formatDate = (date: string) =>
     day: '2-digit',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`));
+const streamColumns = Array.from({ length: 36 }, (_, columnIndex) => ({
+  bits: Array.from(
+    { length: 56 },
+    (_, rowIndex) => ((columnIndex * 13 + rowIndex * 7 + rowIndex ** 2) % 17 < 8 ? '0' : '1'),
+  ).join('\n'),
+  tone: columnIndex % 2 === 0 ? 'cyan' : 'green',
+  x: 0.7 + columnIndex * 2.8,
+  duration: 13 + (columnIndex * 7) % 11,
+  delay: 1 + (columnIndex * 13) % 17,
+  opacity: 0.2 + (columnIndex % 4) * 0.045,
+}));
 ---
 
 <section
@@ -38,11 +49,33 @@ const formatDate = (date: string) =>
   data-scene-state="fallback"
   data-render-state="settled"
   data-active-index="0"
+  data-layout-variant="sphere"
+  data-scene-mode="sphere"
+  data-selected-index="-1"
   data-camera-position="1180.00"
   data-camera-offset="0.00,0.00"
   aria-label="精选文章"
 >
   <div class="depth-scene__stage" data-scene-stage aria-live="off">
+    <div class="depth-scene__stream" data-character-stream aria-hidden="true">
+      {streamColumns.map((column) => (
+        <span
+          class="depth-stream__column"
+          data-code-column
+          data-column-tone={column.tone}
+          style={`--stream-x:${column.x}%;--stream-duration:${column.duration}s;--stream-delay:-${column.delay}s;--stream-opacity:${column.opacity};--stream-direction:1;`}
+        >
+          {column.bits}
+        </span>
+      ))}
+    </div>
+    <button
+      class="depth-scene__backdrop"
+      type="button"
+      data-scene-backdrop
+      aria-label="返回球体视图"
+      hidden
+    ></button>
     <div class="depth-scene__fallback" data-plane-layer>
       {
         scenePosts.map((post, index) => {
@@ -66,7 +99,7 @@ const formatDate = (date: string) =>
                 decoding="async"
               />
               <div class="depth-plane__shade" aria-hidden="true" />
-              <div class="depth-plane__copy">
+              <div class="depth-plane__copy liquid-glass" data-liquid-glass>
                 <div class="depth-plane__meta">
                   <span>{typeLabels[post.type]}</span>
                   <time datetime={post.date}>{formatDate(post.date)}</time>
@@ -86,11 +119,6 @@ const formatDate = (date: string) =>
         })
       }
     </div>
-  </div>
-
-  <div class="depth-scene__controls" data-scene-controls hidden>
-    <button type="button" data-depth-previous aria-label="Previous" title="Previous">←</button>
-    <button type="button" data-depth-next aria-label="Next" title="Next">→</button>
   </div>
 
   <p class="sr-only" data-depth-announcement aria-live="polite"></p>

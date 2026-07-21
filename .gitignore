@@ -5,5 +5,7 @@ dist/
 .astro/
 test-results/
 playwright-report/
+.playwright-cli/
+output/
 outputs/
 work/

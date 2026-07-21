@@ -19,7 +19,13 @@ const archivePosts = sortArchive(posts);
       <h1 class="page-title">所有内容</h1>
       <p class="page-intro">文章、项目与生活片刻依时间排列，保留它们彼此靠近时产生的联系。</p>
     </header>
-    <form class="archive__controls" action="/posts" method="get" data-archive-controls>
+    <form
+      class="archive__controls liquid-glass liquid-glass--strong"
+      action="/posts"
+      method="get"
+      data-archive-controls
+      data-liquid-glass
+    >
       <fieldset>
         <legend class="sr-only">内容类型</legend>
         <label><input type="radio" name="type" value="" checked /> <span>全部</span></label>
@@ -38,7 +44,7 @@ const archivePosts = sortArchive(posts);
         />
       </label>
     </form>
-    <PostFeed posts={archivePosts} headingLevel={2} variant="archive" />
+    <PostFeed posts={archivePosts} headingLevel={2} />
     <p class="archive__empty" data-archive-empty hidden>没有符合条件的内容</p>
   </div>
 </BaseLayout>
@@ -53,17 +59,14 @@ const archivePosts = sortArchive(posts);
   }
 
   .archive__controls {
+    position: relative;
     display: flex;
     gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
     padding: var(--space-3);
     margin-bottom: var(--space-5);
-    border: 1px solid var(--color-edge);
     border-radius: var(--radius-card);
-    background: var(--color-glass);
-    backdrop-filter: blur(18px) saturate(125%);
-    -webkit-backdrop-filter: blur(18px) saturate(125%);
   }
 
   .archive__controls fieldset {
@@ -100,7 +103,13 @@ const archivePosts = sortArchive(posts);
   }
 
   .archive__controls input[type='radio']:checked + span {
-    background: var(--color-primary-soft);
+    border: 1px solid oklch(0.79 0.145 210 / 0.2);
+    background:
+      linear-gradient(180deg, oklch(0.9 0.08 210 / 0.1), transparent 44%),
+      var(--color-primary-soft);
+    box-shadow:
+      inset 0 1px 0 oklch(0.94 0.05 210 / 0.14),
+      inset 0 -1px 0 oklch(0.08 0.02 225 / 0.28);
     color: var(--color-primary);
   }
 
@@ -119,7 +128,12 @@ const archivePosts = sortArchive(posts);
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--color-edge);
     border-radius: var(--radius-input);
-    background: var(--color-surface-raised);
+    background:
+      linear-gradient(180deg, oklch(0.96 0.012 225 / 0.06), transparent 46%),
+      var(--color-glass-control);
+    box-shadow:
+      inset 0 1px 0 oklch(0.98 0.008 225 / 0.1),
+      inset 0 -1px 0 oklch(0.02 0.004 225 / 0.26);
   }
 
   .archive__empty {
@@ -149,11 +163,4 @@ const archivePosts = sortArchive(posts);
     }
   }
 
-  @media (prefers-reduced-transparency: reduce) {
-    .archive__controls {
-      background: var(--color-surface);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-  }
 </style>

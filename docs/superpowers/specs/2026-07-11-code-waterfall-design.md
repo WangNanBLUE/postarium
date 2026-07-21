@@ -12,9 +12,9 @@ Deterministic bit sequences and independently timed columns preserve a structure
 
 ## Composition
 
-Desktop uses twenty independently animated one-character columns with forty-four bits each. Columns vary in horizontal position, duration, delay, tone, and opacity. Compact monospaced typography and vertical line spacing make the direction unambiguously downward.
+Desktop uses thirty-six independently animated one-character columns with fifty-six bits each. Columns vary in horizontal position, duration, delay, tone, and opacity. Compact monospaced typography and vertical line spacing make the direction unambiguously downward.
 
-Mobile hides alternating columns, leaving approximately ten streams. The character layer stays behind WebGL particles and semantic article cards and remains non-interactive and hidden from assistive technology.
+Mobile hides alternating columns, leaving eighteen streams. The character layer stays behind WebGL particles and semantic article cards and remains non-interactive and hidden from assistive technology.
 
 ## Syntax Color
 
@@ -22,7 +22,7 @@ Use restrained cyan and soft-green variations across binary groups. Brightness d
 
 ## Motion And Performance
 
-Reuse the existing transform-only downward animation with per-column durations and negative delays. Render fewer DOM nodes than a character-per-cell implementation by using roughly 360 token spans instead of more than 1,200 individual glyph spans. No runtime generation, scroll listener, or additional dependency is introduced.
+Reuse the existing transform-only downward animation with per-column durations and negative delays. Each column is one newline-delimited text node, so the denser waterfall uses only thirty-six animated DOM elements rather than one element per bit. No runtime generation, scroll listener, or additional dependency is introduced.
 
 Under `prefers-reduced-motion`, columns stop moving and remain as a static code texture.
 
@@ -30,7 +30,7 @@ Under `prefers-reduced-motion`, columns stop moving and remain as a static code 
 
 - Every visible token matches the binary-only pattern `^[01]$`.
 - Every stream column is one character wide and contains no horizontal binary strings.
-- Desktop renders twenty columns and mobile visibly reduces the column count.
+- Desktop renders thirty-six columns and mobile renders eighteen.
 - At least two binary tone classes have distinct computed colors.
 - The stream remains behind WebGL and CSS3D layers.
 - Reduced motion disables the falling animation.

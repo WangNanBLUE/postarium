@@ -1,0 +1,94 @@
+---
+import '../styles/admin.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>博客管理 | BLUE•FIELD</title>
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="admin-header glass">
+        <a class="admin-brand" href="/">BLUE<span>•</span>FIELD</a>
+        <div class="admin-header__context"><b>内容管理</b><span data-context>文章工作台</span></div>
+        <div class="admin-actions">
+          <button class="button button--danger" type="button" data-delete hidden>删除</button>
+          <button class="button" type="button" data-cancel hidden>取消</button>
+          <button class="button button--primary" type="submit" form="post-form" data-save hidden>保存文章</button>
+        </div>
+      </header>
+
+      <section class="admin-workspace glass">
+        <nav class="admin-nav" aria-label="内容管理">
+          <p class="admin-nav__label">CONTENT</p>
+          <button class="nav-item is-active" type="button" data-view="all">全部文章 <span data-count>0</span></button>
+          <button class="nav-item" type="button" data-view="pinned">球面置顶 <span data-pinned-count>0</span></button>
+          <button class="nav-item" type="button" data-open-media>媒体库</button>
+          <a class="nav-item" href="/">返回前台 ↗</a>
+          <div class="api-state"><i></i><span data-api-state>正在连接内容服务</span></div>
+        </nav>
+
+        <section class="post-workbench" data-list-view>
+          <div class="workbench-heading">
+            <div><span class="eyebrow">CONTENT LIBRARY</span><h1>文章管理</h1></div>
+            <button class="icon-command" type="button" data-new aria-label="新建文章" title="新建文章">+</button>
+          </div>
+          <div class="list-tools">
+            <label class="search-field"><span class="sr-only">搜索文章</span><input type="search" placeholder="搜索标题或摘要" data-search /></label>
+            <div class="segments" aria-label="按类型筛选">
+              <button class="is-active" type="button" data-type="all">全部</button>
+              <button type="button" data-type="essay">文章</button>
+              <button type="button" data-type="project">项目</button>
+              <button type="button" data-type="moment">随记</button>
+            </div>
+          </div>
+          <div class="post-list" data-post-list aria-live="polite"></div>
+          <p class="empty-state" data-empty hidden>没有符合条件的文章。</p>
+        </section>
+
+        <section class="editor-pane" data-editor-view hidden>
+          <form id="post-form" class="editor-form">
+            <div class="workbench-heading"><div><span class="eyebrow">ARTICLE EDITOR</span><h1 data-editor-title>编辑文章</h1></div><span class="save-state" data-save-state>未修改</span></div>
+            <div class="field"><label for="slug">文章路径</label><input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="my-post" /></div>
+            <div class="field"><label for="title">标题</label><input id="title" name="title" required /></div>
+            <div class="field"><label for="description">摘要</label><textarea id="description" name="description" rows="3" required></textarea></div>
+            <div class="field-grid">
+              <div class="field"><label for="date">发布日期</label><input id="date" name="date" type="date" required /></div>
+              <div class="field"><label for="type">内容类型</label><select id="type" name="type"><option value="essay">文章</option><option value="project">项目</option><option value="moment">随记</option></select></div>
+              <div class="field"><label for="featuredOrder">3D 球体顺序</label><input id="featuredOrder" name="featuredOrder" type="number" min="1" max="32" placeholder="不置顶" /></div>
+            </div>
+            <div class="field"><label for="image">封面图片</label><div class="image-control"><input id="image" name="image" required readonly /><button class="button" type="button" data-choose-image>选择图片</button></div></div>
+            <div class="field"><label for="imageAlt">封面替代文本</label><input id="imageAlt" name="imageAlt" required /></div>
+            <div class="field field--body"><label for="body">正文 / MARKDOWN</label><textarea id="body" name="body" required spellcheck="false"></textarea></div>
+          </form>
+          <aside class="article-preview" data-preview>
+            <span class="eyebrow">LIVE PREVIEW</span>
+            <div class="preview-meta"><span data-preview-date></span><span data-preview-type></span></div>
+            <img data-preview-image src="/images/before-the-light.webp" alt="" />
+            <h2 data-preview-title>未命名文章</h2>
+            <div class="preview-body" data-preview-body></div>
+          </aside>
+        </section>
+      </section>
+      <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+    </main>
+
+    <dialog class="admin-dialog glass" data-media-dialog>
+      <header><div><span class="eyebrow">MEDIA LIBRARY</span><h2>选择封面</h2></div><button class="icon-command" type="button" data-close-media aria-label="关闭">×</button></header>
+      <label class="upload-control button button--primary">上传图片<input type="file" accept="image/png,image/jpeg,image/webp" data-upload hidden /></label>
+      <div class="media-grid" data-media-grid></div>
+    </dialog>
+
+    <dialog class="admin-dialog confirm-dialog glass" data-confirm-dialog>
+      <span class="eyebrow">DESTRUCTIVE ACTION</span><h2>删除这篇文章？</h2><p data-confirm-copy></p>
+      <div class="dialog-actions"><button class="button" type="button" data-confirm-cancel>取消</button><button class="button button--danger" type="button" data-confirm-delete>确认删除</button></div>
+    </dialog>
+    <script src="../scripts/admin.ts"></script>
+  </body>
+</html>
